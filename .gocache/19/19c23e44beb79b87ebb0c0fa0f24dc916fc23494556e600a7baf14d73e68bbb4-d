@@ -1,0 +1,11 @@
+./credentials.go
+./file_store.go
+./keychain_store.go
+./pass_store.go
+./registry_store.go
+./secret_tool_store.go
+./select.go
+./credentials_test.go
+./file_store_test.go
+./registry_store_test.go
+./select_test.go

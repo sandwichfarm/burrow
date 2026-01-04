@@ -1,0 +1,10 @@
+# test log
+getenv TMPDIR
+getenv TMPDIR
+stat /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestManager_SaveThenLoad940687077/001
+open /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestManager_LoadMissingReturnsDefault773594073/001/config.json
+open /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T
+open /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestManager_SaveThenLoad940687077/001/config.json.tmp
+stat /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestManager_SaveThenLoad940687077/001/config.json
+open /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestManager_SaveThenLoad940687077/001/config.json
+open /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T

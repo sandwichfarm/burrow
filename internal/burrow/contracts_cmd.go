@@ -1,0 +1,495 @@
+package burrow
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/sandwich/burrow/internal/cli"
+	"github.com/sandwich/burrow/internal/contracts"
+	"github.com/sandwich/burrow/internal/openapi"
+	"github.com/sandwich/burrow/internal/readme"
+)
+
+func contractsCommand(a *App, deps appDeps) *cli.Command {
+	defaultPath := defaultContractPath(a, deps)
+
+	var showPath string
+	var showJSON bool
+
+	var validatePath string
+
+	var initPath string
+	var initForce bool
+
+	var importPath string
+	var importFile string
+	var importURL string
+	var importDocsURL string
+
+	var syncPath string
+	var syncHubURL string
+	var syncTimeout time.Duration
+
+	return &cli.Command{
+		Name:    "contracts",
+		Summary: "Manage local API contracts (for 100% API coverage)",
+		Subcommands: []*cli.Command{
+			{
+				Name:    "show",
+				Summary: "Print contract (or summary)",
+				Usage:   "burrow contracts show [--path <file>] [--json]",
+				Flags: func(fs *flag.FlagSet) {
+					fs.StringVar(&showPath, "path", defaultPath, "Contract file path")
+					fs.BoolVar(&showJSON, "json", false, "Print full contract JSON")
+				},
+				Run: func(ctx context.Context, args []string) error {
+					_ = ctx
+					if len(args) != 0 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
+					}
+					c, err := contracts.Load(showPath)
+					if err != nil {
+						return err
+					}
+					if showJSON {
+						b, err := json.MarshalIndent(c, "", "  ")
+						if err != nil {
+							return err
+						}
+						b = append(b, '\n')
+						_, _ = a.Out.Write(b)
+						return nil
+					}
+					_, _ = fmt.Fprintf(a.Out, "path: %s\n", showPath)
+					_, _ = fmt.Fprintf(a.Out, "version: %d\n", c.Version)
+					_, _ = fmt.Fprintf(a.Out, "endpoints: %d\n", len(c.Endpoints))
+					_, _ = fmt.Fprintf(a.Out, "sources: %d\n", len(c.Sources))
+					return nil
+				},
+			},
+			{
+				Name:    "validate",
+				Summary: "Validate contract file",
+				Usage:   "burrow contracts validate [--path <file>]",
+				Flags: func(fs *flag.FlagSet) {
+					fs.StringVar(&validatePath, "path", defaultPath, "Contract file path")
+				},
+				Run: func(ctx context.Context, args []string) error {
+					_ = ctx
+					if len(args) != 0 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
+					}
+					c, err := contracts.Load(validatePath)
+					if err != nil {
+						return err
+					}
+					if err := contracts.Validate(c); err != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+					_, _ = fmt.Fprintf(a.Out, "OK (%d endpoints)\n", len(c.Endpoints))
+					return nil
+				},
+			},
+			{
+				Name:    "init",
+				Summary: "Create a new empty contract file",
+				Usage:   "burrow contracts init [--path <file>] [--force]",
+				Flags: func(fs *flag.FlagSet) {
+					fs.StringVar(&initPath, "path", defaultPath, "Contract file path")
+					fs.BoolVar(&initForce, "force", false, "Overwrite existing file")
+				},
+				Run: func(ctx context.Context, args []string) error {
+					_ = ctx
+					if len(args) != 0 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
+					}
+					if !initForce {
+						if _, err := os.Stat(initPath); err == nil {
+							return cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("file exists: %s (use --force)", initPath)}
+						}
+					}
+					c := contracts.Default()
+					c.UpdatedAt = a.Now().UTC()
+					if err := contracts.Save(initPath, c); err != nil {
+						return err
+					}
+					_, _ = fmt.Fprintf(a.Out, "Wrote %s\n", initPath)
+					return nil
+				},
+			},
+			{
+				Name:    "import-openapi",
+				Summary: "Import endpoints from an OpenAPI JSON document (file or URL)",
+				Usage:   "burrow contracts import-openapi --path <contract.json> (--file <openapi.json> | --url <openapi.json>)",
+				Flags: func(fs *flag.FlagSet) {
+					fs.StringVar(&importPath, "path", defaultPath, "Contract file path to update")
+					fs.StringVar(&importFile, "file", "", "OpenAPI JSON file path")
+					fs.StringVar(&importURL, "url", "", "OpenAPI JSON URL")
+					fs.StringVar(&importDocsURL, "docs-url", "", "Docs URL to attach to imported endpoints (default: --url)")
+				},
+				Run: func(ctx context.Context, args []string) error {
+					if len(args) != 0 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
+					}
+					set := 0
+					if strings.TrimSpace(importFile) != "" {
+						set++
+					}
+					if strings.TrimSpace(importURL) != "" {
+						set++
+					}
+					if set != 1 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("set exactly one of --file or --url")}
+					}
+
+					docURL := strings.TrimSpace(importDocsURL)
+					if docURL == "" {
+						docURL = strings.TrimSpace(importURL)
+					}
+
+					var b []byte
+					var err error
+					sourceID := ""
+					switch {
+					case strings.TrimSpace(importFile) != "":
+						b, err = os.ReadFile(importFile)
+						sourceID = "file:" + importFile
+					case strings.TrimSpace(importURL) != "":
+						sourceID = importURL
+						httpClient := deps.HTTP
+						if httpClient == nil {
+							httpClient = &http.Client{}
+						}
+						req, err := http.NewRequestWithContext(ctx, http.MethodGet, importURL, nil)
+						if err != nil {
+							return err
+						}
+						req.Header.Set("Accept", "application/json")
+						resp, err := httpClient.Do(req)
+						if err != nil {
+							return err
+						}
+						defer resp.Body.Close()
+						if resp.StatusCode >= 400 {
+							body, _ := io.ReadAll(resp.Body)
+							return cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("fetch %s: %s (%s)", importURL, resp.Status, strings.TrimSpace(string(body)))}
+						}
+						b, err = io.ReadAll(resp.Body)
+					}
+					if err != nil {
+						return err
+					}
+
+					sum := sha256.Sum256(b)
+					sha := hex.EncodeToString(sum[:])
+
+					endpoints, err := openapi.ExtractEndpoints(b, docURL)
+					if err != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+
+					contract, err := contracts.Load(importPath)
+					if err != nil {
+						return err
+					}
+					added, updated := contract.UpsertEndpoints(endpoints)
+					contract.UpdatedAt = a.Now().UTC()
+					if sourceID != "" {
+						contract.UpsertSource(contracts.Source{
+							URL:       sourceID,
+							FetchedAt: contract.UpdatedAt,
+							SHA256:    sha,
+						})
+					}
+
+					if err := contracts.Validate(contract); err != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+					if err := contracts.Save(importPath, contract); err != nil {
+						return err
+					}
+					_, _ = fmt.Fprintf(a.Out, "Imported %d endpoints (%d added, %d updated)\n", len(endpoints), added, updated)
+					_, _ = fmt.Fprintf(a.Out, "Wrote %s\n", importPath)
+					return nil
+				},
+			},
+			{
+				Name:    "sync",
+				Summary: "Sync endpoints from Bunny.net docs (ReadMe SSR props)",
+				Usage:   "burrow contracts sync [--path <contract.json>] [--hub-url <url>]",
+				Flags: func(fs *flag.FlagSet) {
+					fs.StringVar(&syncPath, "path", defaultPath, "Contract file path to update")
+					fs.StringVar(&syncHubURL, "hub-url", "https://docs.bunny.net/reference/bunnynet-api-overview", "ReadMe hub reference URL to sync from")
+					fs.DurationVar(&syncTimeout, "timeout", 60*time.Second, "HTTP timeout")
+				},
+				Run: func(ctx context.Context, args []string) error {
+					if len(args) != 0 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
+					}
+
+					hubURL := strings.TrimSpace(syncHubURL)
+					if hubURL == "" {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("--hub-url is empty")}
+					}
+
+					u, err := url.Parse(hubURL)
+					if err != nil {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("parse --hub-url: %w", err)}
+					}
+					if u.Scheme == "" || u.Host == "" {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("--hub-url must include scheme and host: %q", hubURL)}
+					}
+
+					httpClient := deps.HTTP
+					if httpClient == nil {
+						httpClient = &http.Client{}
+					}
+					if syncTimeout > 0 {
+						c := *httpClient
+						c.Timeout = syncTimeout
+
+						desired := syncTimeout
+						if desired > 0 {
+							if c.Transport == nil {
+								if dt, ok := http.DefaultTransport.(*http.Transport); ok {
+									t := dt.Clone()
+									t.TLSHandshakeTimeout = desired
+									c.Transport = t
+								}
+							} else if t, ok := c.Transport.(*http.Transport); ok {
+								tt := t.Clone()
+								tt.TLSHandshakeTimeout = desired
+								c.Transport = tt
+							}
+						}
+
+						httpClient = &c
+					}
+
+					rootHTML, err := fetchURL(ctx, httpClient, hubURL)
+					if err != nil {
+						return err
+					}
+					rootProps, err := readme.ParseInitialProps(rootHTML)
+					if err != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+
+					refPrefix := referencePrefix(u.Path)
+					apiDefsByURI := make(map[string]readme.APIDefinition, len(rootProps.APIDefinitions))
+					for _, d := range rootProps.APIDefinitions {
+						if strings.TrimSpace(d.URI) == "" {
+							continue
+						}
+						apiDefsByURI[d.URI] = d
+					}
+
+					contract, err := contracts.Load(syncPath)
+					if err != nil {
+						return err
+					}
+
+					totalImported := 0
+					totalAdded := 0
+					totalUpdated := 0
+
+					for _, sec := range rootProps.Sidebar {
+						overviewURL := hubURL
+						if len(sec.Pages) > 0 && strings.TrimSpace(sec.Pages[0].Slug) != "" {
+							overviewURL = referenceURL(u, refPrefix, sec.Pages[0].Slug)
+						}
+
+						endpointSlug := readme.FindFirstEndpointSlug(sec.Pages)
+						if endpointSlug == "" {
+							continue
+						}
+
+						endpointPageURL := referenceURL(u, refPrefix, endpointSlug)
+						pageHTML, err := fetchURL(ctx, httpClient, endpointPageURL)
+						if err != nil {
+							return err
+						}
+						pageProps, err := readme.ParseInitialProps(pageHTML)
+						if err != nil {
+							return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+						}
+
+						apiURI := strings.TrimSpace(pageProps.Document.API.URI)
+						apiDef, hasDef := apiDefsByURI[apiURI]
+
+						var specBytes []byte
+						sourceID := ""
+						if hasDef && strings.TrimSpace(apiDef.Source.SyncURL) != "" {
+							specURL := strings.TrimSpace(apiDef.Source.SyncURL)
+							specBytes, err = fetchURL(ctx, httpClient, specURL)
+							if err != nil {
+								return err
+							}
+							sourceID = specURL
+						} else {
+							specBytes = pageProps.Document.API.Schema
+							sourceID = "readme:ssr-props:" + endpointPageURL
+						}
+
+						sum := sha256.Sum256(specBytes)
+						sha := hex.EncodeToString(sum[:])
+
+						endpoints, err := openapi.ExtractEndpoints(specBytes, overviewURL)
+						if err != nil {
+							return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+						}
+
+						added, updated := contract.UpsertEndpoints(endpoints)
+						totalImported += len(endpoints)
+						totalAdded += added
+						totalUpdated += updated
+
+						if strings.TrimSpace(sourceID) != "" {
+							contract.UpsertSource(contracts.Source{
+								URL:       sourceID,
+								FetchedAt: a.Now().UTC(),
+								SHA256:    sha,
+							})
+						}
+					}
+
+					contract.UpdatedAt = a.Now().UTC()
+					if err := contracts.Validate(contract); err != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+					if err := contracts.Save(syncPath, contract); err != nil {
+						return err
+					}
+					_, _ = fmt.Fprintf(a.Out, "Imported %d endpoints (%d added, %d updated)\n", totalImported, totalAdded, totalUpdated)
+					_, _ = fmt.Fprintf(a.Out, "Wrote %s\n", syncPath)
+					return nil
+				},
+			},
+		},
+	}
+}
+
+func fetchURL(ctx context.Context, httpClient *http.Client, url string) ([]byte, error) {
+	const maxAttempts = 3
+	var lastErr error
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		b, err := fetchURLOnce(ctx, httpClient, url)
+		if err == nil {
+			return b, nil
+		}
+		lastErr = err
+		if attempt < maxAttempts && shouldRetryFetch(err) {
+			if err := sleepWithContext(ctx, backoff(attempt)); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		return nil, err
+	}
+	return nil, lastErr
+}
+
+func fetchURLOnce(ctx context.Context, httpClient *http.Client, url string) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "*/*")
+	req.Header.Set("User-Agent", "burrow")
+
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode >= 400 {
+		return nil, cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("fetch %s: %s (%s)", url, resp.Status, strings.TrimSpace(string(body)))}
+	}
+	return body, nil
+}
+
+func referencePrefix(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	if i := strings.Index(path, "/reference/"); i >= 0 {
+		return path[:i]
+	}
+	return ""
+}
+
+func referenceURL(base *url.URL, prefix string, slug string) string {
+	slug = strings.TrimSpace(slug)
+	prefix = strings.TrimRight(strings.TrimSpace(prefix), "/")
+
+	u := *base
+	u.RawQuery = ""
+	u.Fragment = ""
+	u.Path = prefix + "/reference/" + url.PathEscape(slug)
+	return u.String()
+}
+
+func shouldRetryFetch(err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, io.EOF) {
+		return true
+	}
+	var nerr net.Error
+	if errors.As(err, &nerr) {
+		return nerr.Timeout() || nerr.Temporary()
+	}
+	return false
+}
+
+func backoff(attempt int) time.Duration {
+	switch attempt {
+	case 1:
+		return 200 * time.Millisecond
+	case 2:
+		return 750 * time.Millisecond
+	default:
+		return 2 * time.Second
+	}
+}
+
+func sleepWithContext(ctx context.Context, d time.Duration) error {
+	if d <= 0 {
+		return nil
+	}
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
+}
+
+func defaultContractPath(a *App, deps appDeps) string {
+	if v := strings.TrimSpace(a.Env("BURROW_CONTRACT_PATH")); v != "" {
+		return v
+	}
+	return filepath.Join(deps.Config.Dir, "contract.json")
+}

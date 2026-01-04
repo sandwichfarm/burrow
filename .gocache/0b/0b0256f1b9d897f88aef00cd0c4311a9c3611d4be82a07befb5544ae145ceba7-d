@@ -1,0 +1,8 @@
+./api_cmd.go
+./app.go
+./commands.go
+./config_cmd.go
+./contracts_cmd.go
+./doctor_cmd.go
+./endpoints_cmd.go
+./scrape_cmd.go

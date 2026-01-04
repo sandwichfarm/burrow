@@ -1,0 +1,494 @@
+package burrow
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/sandwich/burrow/internal/bunny"
+	"github.com/sandwich/burrow/internal/cli"
+	"github.com/sandwich/burrow/internal/contracts"
+)
+
+func endpointsCommand(a *App, deps appDeps) *cli.Command {
+	defaultPath := defaultContractPath(a, deps)
+
+	var listPath string
+	var listMethod string
+	var listPrefix string
+	var listSearch string
+	var listJSON bool
+
+	var resolvePath string
+	var resolveJSON bool
+
+	var callContractPath string
+	var callBaseURL string
+	var callNoAuth bool
+	var callVerbose bool
+	var callTimeout time.Duration
+	var callJSONBody string
+	var callBodyFile string
+	var callBodyStdin bool
+	var callOutPath string
+	var callPrettyJSON bool
+	var callHeaders stringList
+	var callParams stringList
+	var callQuery stringList
+
+	return &cli.Command{
+		Name:    "endpoints",
+		Summary: "Discover endpoints from the local contract",
+		Subcommands: []*cli.Command{
+			{
+				Name:    "list",
+				Summary: "List endpoints in the contract",
+				Usage:   "burrow endpoints list [--path <file>] [--method GET] [--prefix /x] [--search text] [--json]",
+				Flags: func(fs *flag.FlagSet) {
+					fs.StringVar(&listPath, "path", defaultPath, "Contract file path")
+					fs.StringVar(&listMethod, "method", "", "Filter by HTTP method")
+					fs.StringVar(&listPrefix, "prefix", "", "Filter by path prefix")
+					fs.StringVar(&listSearch, "search", "", "Substring match against method/path/docs")
+					fs.BoolVar(&listJSON, "json", false, "Print JSON")
+				},
+				Run: func(ctx context.Context, args []string) error {
+					_ = ctx
+					if len(args) != 0 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
+					}
+
+					c, err := contracts.Load(listPath)
+					if err != nil {
+						return err
+					}
+					if err := contracts.Validate(c); err != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+
+					eps := filterEndpoints(c.Endpoints, listMethod, listPrefix, listSearch)
+					if listJSON {
+						b, err := json.MarshalIndent(eps, "", "  ")
+						if err != nil {
+							return err
+						}
+						b = append(b, '\n')
+						_, _ = a.Out.Write(b)
+						return nil
+					}
+
+					for _, e := range eps {
+						docs := e.DocsURL
+						if docs == "" {
+							docs = "-"
+						}
+						_, _ = fmt.Fprintf(a.Out, "%s\t%s\t%s\n", e.Method, e.Path, docs)
+					}
+					if len(eps) == 0 {
+						_, _ = fmt.Fprintln(a.Out, "(none)")
+					}
+					return nil
+				},
+			},
+			{
+				Name:    "resolve",
+				Summary: "Find the best matching endpoint for a concrete path",
+				Usage:   "burrow endpoints resolve <METHOD> <PATH> [--path <file>] [--json]",
+				Flags: func(fs *flag.FlagSet) {
+					fs.StringVar(&resolvePath, "path", defaultPath, "Contract file path")
+					fs.BoolVar(&resolveJSON, "json", false, "Print JSON of matches")
+				},
+				Run: func(ctx context.Context, args []string) error {
+					_ = ctx
+					if len(args) != 2 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("expected METHOD and PATH")}
+					}
+					method := strings.ToUpper(strings.TrimSpace(args[0]))
+					path := strings.TrimSpace(args[1])
+					if method == "" || path == "" {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("method/path is empty")}
+					}
+
+					actualPath := stripQuery(path)
+
+					c, err := contracts.Load(resolvePath)
+					if err != nil {
+						return err
+					}
+					if err := contracts.Validate(c); err != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+
+					var matches []contracts.Endpoint
+					for _, e := range c.Endpoints {
+						if strings.ToUpper(e.Method) != method {
+							continue
+						}
+						if endpointMatches(e.Path, actualPath) {
+							matches = append(matches, e)
+						}
+					}
+
+					if resolveJSON {
+						b, err := json.MarshalIndent(matches, "", "  ")
+						if err != nil {
+							return err
+						}
+						b = append(b, '\n')
+						_, _ = a.Out.Write(b)
+						return nil
+					}
+
+					if len(matches) == 0 {
+						_, _ = fmt.Fprintln(a.Out, "(no matches)")
+						return cli.ExitCodeError{Code: cli.ExitError}
+					}
+					for _, e := range matches {
+						docs := e.DocsURL
+						if docs == "" {
+							docs = "-"
+						}
+						_, _ = fmt.Fprintf(a.Out, "%s\t%s\t%s\n", e.Method, e.Path, docs)
+					}
+					return nil
+				},
+			},
+			{
+				Name:    "call",
+				Summary: "Call an endpoint template with params (wraps the generic API caller)",
+				Usage:   "burrow endpoints call <METHOD> <PATH_TEMPLATE> [--param k=v] [--query k=v] [--json <body>|--file <path>|--stdin] [--header <k:v>]",
+				Flags: func(fs *flag.FlagSet) {
+					fs.StringVar(&callContractPath, "contract", defaultPath, "Contract file path (used to infer base URL for services like Stream/Storage)")
+					fs.StringVar(&callBaseURL, "base-url", "", "Override base URL (default from config, or BURROW_BASE_URL)")
+					fs.BoolVar(&callNoAuth, "no-auth", false, "Do not add Bunny.net AccessKey header")
+					fs.BoolVar(&callVerbose, "v", false, "Verbose (prints request URL and status to stderr)")
+					fs.DurationVar(&callTimeout, "timeout", 30*time.Second, "HTTP timeout")
+
+					fs.StringVar(&callJSONBody, "json", "", "JSON request body, or '-' to read from stdin")
+					fs.StringVar(&callBodyFile, "file", "", "Read request body from file (use '-' for stdin)")
+					fs.BoolVar(&callBodyStdin, "stdin", false, "Read request body from stdin")
+
+					fs.StringVar(&callOutPath, "out", "", "Write response body to file (default stdout; use '-' for stdout)")
+					fs.BoolVar(&callPrettyJSON, "pretty", false, "Pretty-print JSON responses")
+
+					fs.Var(&callHeaders, "header", "Extra header (repeatable), e.g. --header 'Accept: application/json'")
+					fs.Var(&callParams, "param", "Path param for templates like /x/{id} (repeatable), e.g. --param id=123")
+					fs.Var(&callQuery, "query", "Query param (repeatable), e.g. --query limit=100")
+				},
+				Run: func(ctx context.Context, args []string) error {
+					if len(args) != 2 {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("expected METHOD and PATH_TEMPLATE")}
+					}
+					method := strings.ToUpper(strings.TrimSpace(args[0]))
+					pathTemplate := strings.TrimSpace(args[1])
+					if method == "" || pathTemplate == "" {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("method/path is empty")}
+					}
+
+					cfg, err := deps.Config.Load()
+					if err != nil {
+						return err
+					}
+					effectiveBaseURL := cfg.BaseURL
+					explicitBaseURL := false
+					if v := strings.TrimSpace(a.Env("BURROW_BASE_URL")); v != "" {
+						effectiveBaseURL = v
+						explicitBaseURL = true
+					}
+					if strings.TrimSpace(callBaseURL) != "" {
+						effectiveBaseURL = callBaseURL
+						explicitBaseURL = true
+					}
+
+					if !explicitBaseURL {
+						contract, err := contracts.Load(callContractPath)
+						if err != nil {
+							return err
+						}
+						if err := contracts.Validate(contract); err != nil {
+							return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+						}
+						for _, e := range contract.Endpoints {
+							if strings.ToUpper(strings.TrimSpace(e.Method)) != method {
+								continue
+							}
+							if e.Path != pathTemplate {
+								continue
+							}
+							if strings.TrimSpace(e.BaseURL) != "" {
+								effectiveBaseURL = strings.TrimSpace(e.BaseURL)
+							}
+							break
+						}
+					}
+
+					body, contentType, err := buildRequestBody(a.In, callJSONBody, callBodyFile, callBodyStdin)
+					if err != nil {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: err}
+					}
+
+					accessKey := ""
+					if !callNoAuth {
+						res, err := deps.Creds.ResolveAPIKey(ctx)
+						if err != nil {
+							return err
+						}
+						accessKey = res.Value
+					}
+
+					httpClient := deps.HTTP
+					if httpClient == nil {
+						httpClient = &http.Client{}
+					}
+					if callTimeout > 0 {
+						c := *httpClient
+						c.Timeout = callTimeout
+						httpClient = &c
+					}
+
+					finalPath, err := applyPathParams(pathTemplate, []string(callParams))
+					if err != nil {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: err}
+					}
+					finalPath, err = applyQueryParams(finalPath, []string(callQuery))
+					if err != nil {
+						return cli.ExitCodeError{Code: cli.ExitUsage, Err: err}
+					}
+
+					client, err := bunny.NewClient(effectiveBaseURL, accessKey, httpClient)
+					if err != nil {
+						return err
+					}
+					client.UserAgent = fmt.Sprintf("burrow/%s", a.Build.Version)
+
+					req, err := client.NewRequest(ctx, method, finalPath, body)
+					if err != nil {
+						return err
+					}
+					for _, hv := range callHeaders {
+						k, v, err := parseHeader(hv)
+						if err != nil {
+							return cli.ExitCodeError{Code: cli.ExitUsage, Err: err}
+						}
+						req.Header.Set(k, v)
+					}
+					if contentType != "" && req.Header.Get("Content-Type") == "" {
+						req.Header.Set("Content-Type", contentType)
+					}
+
+					if callVerbose {
+						_, _ = fmt.Fprintf(a.Err, "> %s %s\n", method, req.URL.String())
+					}
+					resp, err := httpClient.Do(req)
+					if err != nil {
+						return err
+					}
+					defer resp.Body.Close()
+
+					respBody, err := io.ReadAll(resp.Body)
+					if err != nil {
+						return err
+					}
+
+					if callVerbose {
+						_, _ = fmt.Fprintf(a.Err, "< %s\n", resp.Status)
+					}
+
+					out := a.Out
+					if callOutPath != "" && callOutPath != "-" {
+						if err := os.WriteFile(callOutPath, respBody, 0o644); err != nil {
+							return err
+						}
+						out = io.Discard
+					}
+
+					if out != io.Discard {
+						toWrite := respBody
+						if callPrettyJSON && looksLikeJSON(resp.Header.Get("Content-Type"), respBody) {
+							if p, ok := tryPrettyJSON(respBody); ok {
+								toWrite = p
+							}
+						}
+						_, _ = out.Write(toWrite)
+						if len(toWrite) > 0 && toWrite[len(toWrite)-1] != '\n' {
+							_, _ = fmt.Fprintln(out)
+						}
+					}
+
+					if resp.StatusCode >= 400 {
+						if !callVerbose {
+							_, _ = fmt.Fprintf(a.Err, "< %s\n", resp.Status)
+						}
+						return cli.ExitCodeError{Code: cli.ExitError}
+					}
+					return nil
+				},
+			},
+		},
+	}
+}
+
+func filterEndpoints(in []contracts.Endpoint, method string, prefix string, search string) []contracts.Endpoint {
+	method = strings.ToUpper(strings.TrimSpace(method))
+	prefix = strings.TrimSpace(prefix)
+	search = strings.ToLower(strings.TrimSpace(search))
+
+	out := make([]contracts.Endpoint, 0, len(in))
+	for _, e := range in {
+		if method != "" && strings.ToUpper(e.Method) != method {
+			continue
+		}
+		if prefix != "" && !strings.HasPrefix(e.Path, prefix) {
+			continue
+		}
+		if search != "" {
+			hay := strings.ToLower(e.Method + " " + e.Path + " " + e.BaseURL + " " + e.DocsURL + " " + e.Description)
+			if !strings.Contains(hay, search) {
+				continue
+			}
+		}
+		out = append(out, e)
+	}
+	return out
+}
+
+func stripQuery(p string) string {
+	if strings.HasPrefix(p, "http://") || strings.HasPrefix(p, "https://") {
+		u, err := url.Parse(p)
+		if err == nil {
+			return u.Path
+		}
+	}
+	if i := strings.IndexByte(p, '?'); i >= 0 {
+		return p[:i]
+	}
+	return p
+}
+
+func endpointMatches(template string, actual string) bool {
+	if template == actual {
+		return true
+	}
+	tSegs := splitPath(template)
+	aSegs := splitPath(actual)
+	if len(tSegs) != len(aSegs) {
+		return false
+	}
+	for i := range tSegs {
+		ts := tSegs[i]
+		as := aSegs[i]
+		if isWildcardSegment(ts) {
+			if as == "" {
+				return false
+			}
+			continue
+		}
+		if ts != as {
+			return false
+		}
+	}
+	return true
+}
+
+func splitPath(p string) []string {
+	p = strings.TrimSpace(p)
+	p = strings.Trim(p, "/")
+	if p == "" {
+		return nil
+	}
+	return strings.Split(p, "/")
+}
+
+func isWildcardSegment(seg string) bool {
+	if seg == "" {
+		return false
+	}
+	if strings.HasPrefix(seg, "{") && strings.HasSuffix(seg, "}") && len(seg) >= 3 {
+		return true
+	}
+	if strings.HasPrefix(seg, ":") && len(seg) >= 2 {
+		return true
+	}
+	return false
+}
+
+func applyPathParams(pathTemplate string, params []string) (string, error) {
+	values := make(map[string]string, len(params))
+	for _, p := range params {
+		k, v, err := parseKV(p)
+		if err != nil {
+			return "", err
+		}
+		values[k] = v
+	}
+
+	u, err := url.Parse(pathTemplate)
+	if err != nil {
+		return "", err
+	}
+
+	segments := splitPath(u.Path)
+	for i, seg := range segments {
+		name := ""
+		switch {
+		case strings.HasPrefix(seg, "{") && strings.HasSuffix(seg, "}") && len(seg) >= 3:
+			name = seg[1 : len(seg)-1]
+		case strings.HasPrefix(seg, ":") && len(seg) >= 2:
+			name = seg[1:]
+		}
+		if name == "" {
+			continue
+		}
+		v, ok := values[name]
+		if !ok || v == "" {
+			return "", fmt.Errorf("missing --param %s=...", name)
+		}
+		segments[i] = url.PathEscape(v)
+	}
+
+	u.Path = "/" + strings.Join(segments, "/")
+	return u.String(), nil
+}
+
+func applyQueryParams(path string, pairs []string) (string, error) {
+	if len(pairs) == 0 {
+		return path, nil
+	}
+	u, err := url.Parse(path)
+	if err != nil {
+		return "", err
+	}
+	q := u.Query()
+	for _, p := range pairs {
+		k, v, err := parseKV(p)
+		if err != nil {
+			return "", err
+		}
+		q.Set(k, v)
+	}
+	u.RawQuery = q.Encode()
+	return u.String(), nil
+}
+
+func parseKV(s string) (key string, value string, err error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return "", "", fmt.Errorf("empty key/value")
+	}
+	parts := strings.SplitN(s, "=", 2)
+	if len(parts) != 2 {
+		return "", "", fmt.Errorf("expected key=value, got %q", s)
+	}
+	key = strings.TrimSpace(parts[0])
+	value = strings.TrimSpace(parts[1])
+	if key == "" {
+		return "", "", fmt.Errorf("empty key in %q", s)
+	}
+	return key, value, nil
+}
