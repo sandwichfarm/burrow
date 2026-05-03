@@ -105,11 +105,9 @@ func TestSelectStore_Forced(t *testing.T) {
 
 // TestSelectStore_CISkipsKeychain pins the STAB-06 contract: when CI=true the
 // macOS Keychain branch is skipped and the file fallback is selected, even
-// when `security` is on PATH. Wave 1 (06-credential-warnings) implements the
-// IsCI gate this test exercises.
+// when `security` is on PATH.
 func TestSelectStore_CISkipsKeychain(t *testing.T) {
 	t.Parallel()
-	t.Skip("RED: IsCI gate in SelectStore introduced in Wave 1 (06-credential-warnings); 01-06 Task 2 turns GREEN.")
 
 	tests := []struct {
 		name     string
@@ -175,28 +173,97 @@ func TestSelectStore_CISkipsKeychain(t *testing.T) {
 }
 
 // TestSelectStore_FileFallbackWarning pins the STAB-05 contract: when no
-// OS-native store is available and SelectStoreWithDiagnostics is called, the
-// returned Diagnostics indicates that the file store was an automatic
-// fallback (not a user choice). 06-credential-warnings introduces
-// SelectStoreWithDiagnostics; SelectStore signature is preserved for
-// backward compatibility.
-//
-// Body to encode when SelectStoreWithDiagnostics exists:
-//
-//	s, diag := SelectStoreWithDiagnostics(SelectOptions{
-//	    GOOS:      "linux",
-//	    Runner:    fakeRunner{found: map[string]bool{}},
-//	    ConfigDir: "/tmp/burrow",
-//	    Env:       func(string) string { return "" },
-//	})
-//	require s.Name() == "file" && diag.AutoFellBackToFile == true
-//
-//	// Forced file: user knew, so AutoFellBackToFile is false.
-//	_, diagForced := SelectStoreWithDiagnostics(... Env returns "file" for BURROW_CREDENTIAL_STORE ...)
-//	require diagForced.AutoFellBackToFile == false
+// OS-native store is available, SelectStoreWithDiagnostics returns
+// Diagnostics{AutoFellBackToFile: true}. When the user explicitly forces
+// the file store via BURROW_CREDENTIAL_STORE=file, AutoFellBackToFile is
+// FALSE (deliberate choice, not a fallback).
 func TestSelectStore_FileFallbackWarning(t *testing.T) {
 	t.Parallel()
-	t.Skip("RED: SelectStoreWithDiagnostics introduced in Wave 1 (06-credential-warnings); 01-06 Task 1 turns GREEN.")
+
+	t.Run("linux no native → AutoFellBackToFile=true", func(t *testing.T) {
+		t.Parallel()
+		s, diag := SelectStoreWithDiagnostics(SelectOptions{
+			GOOS:      "linux",
+			Runner:    fakeRunner{found: map[string]bool{}},
+			ConfigDir: "/tmp/burrow",
+			Env:       func(string) string { return "" },
+		})
+		if s.Name() != "file" {
+			t.Fatalf("want file store, got %q", s.Name())
+		}
+		if !diag.AutoFellBackToFile {
+			t.Fatalf("want AutoFellBackToFile=true, got false")
+		}
+		if diag.Reason == "" {
+			t.Fatalf("want non-empty Reason, got empty")
+		}
+	})
+
+	t.Run("darwin in CI → AutoFellBackToFile=true", func(t *testing.T) {
+		t.Parallel()
+		env := func(k string) string {
+			if k == "CI" {
+				return "true"
+			}
+			return ""
+		}
+		s, diag := SelectStoreWithDiagnostics(SelectOptions{
+			GOOS:      "darwin",
+			Runner:    fakeRunner{found: map[string]bool{"security": true}},
+			ConfigDir: "/tmp/burrow",
+			Env:       env,
+		})
+		if s.Name() != "file" {
+			t.Fatalf("want file store, got %q", s.Name())
+		}
+		if !diag.AutoFellBackToFile {
+			t.Fatalf("want AutoFellBackToFile=true (CI gate), got false")
+		}
+		if diag.Reason == "" {
+			t.Fatalf("want non-empty Reason explaining CI skip, got empty")
+		}
+	})
+
+	t.Run("forced file → AutoFellBackToFile=false (user choice)", func(t *testing.T) {
+		t.Parallel()
+		env := func(k string) string {
+			if k == "BURROW_CREDENTIAL_STORE" {
+				return "file"
+			}
+			return ""
+		}
+		s, diag := SelectStoreWithDiagnostics(SelectOptions{
+			GOOS:      "linux",
+			Runner:    fakeRunner{found: map[string]bool{}},
+			ConfigDir: "/tmp/burrow",
+			Env:       env,
+		})
+		if s.Name() != "file" {
+			t.Fatalf("want file store, got %q", s.Name())
+		}
+		if diag.AutoFellBackToFile {
+			t.Fatalf("want AutoFellBackToFile=false (forced), got true")
+		}
+	})
+
+	t.Run("native available → no fallback, zero Diagnostics", func(t *testing.T) {
+		t.Parallel()
+		s, diag := SelectStoreWithDiagnostics(SelectOptions{
+			GOOS:      "linux",
+			Runner:    fakeRunner{found: map[string]bool{"secret-tool": true}},
+			ConfigDir: "/tmp/burrow",
+			Env:       func(string) string { return "" },
+		})
+		if s.Name() != "secret-tool" {
+			t.Fatalf("want secret-tool, got %q", s.Name())
+		}
+		if diag.AutoFellBackToFile {
+			t.Fatalf("want AutoFellBackToFile=false, got true")
+		}
+		if diag.Reason != "" {
+			t.Fatalf("want empty Reason, got %q", diag.Reason)
+		}
+	})
 }
 
 // TestSelectStore_FailureModes covers per-backend failure paths (TEST-07).
