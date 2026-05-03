@@ -1,3 +1,19 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0.0
+milestone_name: milestone
+status: executing
+stopped_at: Completed 01-00-PLAN.md (RED test scaffolding for Phase 01)
+last_updated: "2026-05-03T19:36:16.906Z"
+last_activity: 2026-05-03
+progress:
+  total_phases: 5
+  completed_phases: 0
+  total_plans: 8
+  completed_plans: 1
+  percent: 0
+---
+
 # Project State
 
 ## Project Reference
@@ -5,20 +21,21 @@
 See: .planning/PROJECT.md (updated 2026-05-03)
 
 **Core value:** A trustworthy, scriptable Bunny.net CLI that anyone can install in one command and use safely in CI.
-**Current focus:** Phase 1 — HTTP Stability + Credential Hardening
+**Current focus:** Phase 01 — HTTP Stability + Credential Hardening
 
 ## Current Position
 
-Phase: 1 of 5 (HTTP Stability + Credential Hardening)
-Plan: 0 of 0 in current phase
-Status: Ready to plan
-Last activity: 2026-05-03 — Roadmap created; 50/50 requirements mapped across 5 phases
+Phase: 01 (HTTP Stability + Credential Hardening) — EXECUTING
+Plan: 2 of 8
+Status: Ready to execute
+Last activity: 2026-05-03
 
 Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
 **Velocity:**
+
 - Total plans completed: 0
 - Average duration: — min
 - Total execution time: 0 hours
@@ -30,10 +47,12 @@ Progress: [░░░░░░░░░░] 0%
 | - | - | - | - |
 
 **Recent Trend:**
+
 - Last 5 plans: —
 - Trend: —
 
 *Updated after each plan completion*
+| Phase 01-http-stability-credential-hardening P00 | 8 | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -45,6 +64,8 @@ Recent decisions affecting current work:
 - Roadmap: Tests folded into producing phases (not a standalone Phase 6) — each phase is self-verifying
 - Roadmap: OSS hygiene + release + CI/CD merged into single Phase 5 (all share the same v1-tag gate)
 - Roadmap: HYG-01 (LICENSE choice: MIT vs Apache-2.0) is a requirements gate — must be resolved before Phase 5 planning begins
+- [Phase 01-http-stability-credential-hardening]: 01-00 used Approach B (t.Skip+godoc) for credentials/burrow tests vs Approach A (compile-RED) for httputil/readme — preserved existing PASS state per orchestrator note while still pinning future-symbol contracts
+- [Phase 01-http-stability-credential-hardening]: wellformed.html SSR fixture is synthetic — Bunny docs page is fully CSR (live curl returned 0 ssr-props matches in 760KB); used plan's documented synthesis fallback
 
 ### Pending Todos
 
@@ -59,6 +80,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-03
-Stopped at: Roadmap and STATE.md created; REQUIREMENTS.md traceability updated
+Last session: 2026-05-03T19:36:16.904Z
+Stopped at: Completed 01-00-PLAN.md (RED test scaffolding for Phase 01)
 Resume file: None
