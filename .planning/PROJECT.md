@@ -34,10 +34,10 @@
 
 **Stability — fix the four blocking concerns surfaced by the codebase map:**
 
-- [ ] Cap and stream HTTP response reads everywhere (no more unbounded `io.ReadAll` against arbitrary servers) — fixes memory-exhaustion risk
-- [ ] Replace brittle ReadMe-specific HTML regex extraction with a robust strategy (or stable selector + graceful fallback) so `contracts sync` doesn't silently break when Bunny touches their docs
-- [ ] Add per-host rate limiting and 429-aware retry/backoff to all outbound HTTP (api, contracts sync, scrape) so users don't get throttled or banned
-- [ ] Expand the test suite to cover: network errors, malformed responses, oversized responses, missing-credential paths, and each credential-store backend's failure modes
+- ✓ Cap and stream HTTP response reads everywhere (no more unbounded `io.ReadAll` against arbitrary servers) — Validated in Phase 1 (`internal/httputil.BoundedRead`)
+- ✓ Replace brittle ReadMe-specific HTML regex extraction with a robust strategy — Validated in Phase 1 (`internal/readme` x/net/html walker + ShapeHash)
+- ✓ Add per-host rate limiting and 429-aware retry/backoff to all outbound HTTP — Validated in Phase 1 (`httputil.NewTransport` stack)
+- ✓ Expand the test suite to cover: network errors, malformed responses, oversized responses, missing-credential paths, and each credential-store backend's failure modes — Validated in Phase 1 (TEST-01/02/06/07 green)
 
 **Public-OSS release surface:**
 
@@ -116,4 +116,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-03 after initialization*
+*Last updated: 2026-05-03 — Phase 1 (HTTP Stability + Credential Hardening) complete*
