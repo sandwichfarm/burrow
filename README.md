@@ -4,26 +4,65 @@
 
 ## Install (from source)
 
-1. Install Go (1.21+)
-2. Build and run:
+### Prerequisites
+
+- Go 1.21 or newer
+- `git`
+- `make` (optional — only needed for the Makefile targets)
+- Linux only, optional credential helpers: `libsecret` (`secret-tool`) or `pass`
+
+### Clone
+
+```sh
+git clone https://github.com/sandwich/burrow.git
+cd burrow
+```
+
+### Build
+
+Plain `go build`:
 
 ```sh
 go build ./cmd/burrow
 ./burrow --help
 ```
 
-Or:
+Or via the Makefile (writes a stamped binary to `./bin/`):
 
 ```sh
 make build
 ./bin/burrow --help
 ```
 
-Install to your `$GOBIN` / `$GOPATH/bin`:
+The Makefile injects version metadata via `-ldflags`. Override at build time:
+
+```sh
+make build VERSION=v0.1.0
+```
+
+### Test
+
+```sh
+make test           # go test ./...
+make coverage       # writes coverage.out and prints a function summary
+```
+
+### Install
+
+Install the `burrow` binary to your `$GOBIN` (or `$GOPATH/bin`):
 
 ```sh
 make install
 burrow --help
+```
+
+### Optional analyzer binary
+
+The contracts/scrape pipeline can use a companion analyzer at `cmd/burrow-analyzer`:
+
+```sh
+go build -o burrow-analyzer ./cmd/burrow-analyzer
+export BURROW_LLM_ANALYZER=$PWD/burrow-analyzer
 ```
 
 ## Setup
