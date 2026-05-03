@@ -73,7 +73,7 @@ the license is decided.
 
 **Plans**: 8 plans (4 waves)
 - [x] 01-00-PLAN.md — Wave 0: Test scaffolding + HTML fixtures (RED stubs for TEST-01/02/06/07)
-- [ ] 01-01-PLAN.md — Wave 1: BoundedRead + ErrTruncated in internal/httputil (STAB-01, TEST-01)
+- [x] 01-01-PLAN.md — Wave 1: BoundedRead + ErrTruncated in internal/httputil (STAB-01, TEST-01)
 - [ ] 01-02-PLAN.md — Wave 1: In-house token bucket + RateLimitedTransport + IsCI helper (STAB-02, STAB-06)
 - [ ] 01-03-PLAN.md — Wave 1: credentials IsCI + Diagnostics + SelectStoreWithDiagnostics CI gate (STAB-05/06, TEST-07)
 - [ ] 01-04-PLAN.md — Wave 2: RetryTransport (method-gated, full-jitter, Retry-After) + NewTransport composition (STAB-02/03, TEST-02)

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-00-PLAN.md (RED test scaffolding for Phase 01)
-last_updated: "2026-05-03T19:36:16.906Z"
+stopped_at: Completed 01-01-PLAN.md (BoundedRead helper)
+last_updated: "2026-05-03T19:41:09.256Z"
 last_activity: 2026-05-03
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 01 (HTTP Stability + Credential Hardening) — EXECUTING
-Plan: 2 of 8
+Plan: 3 of 8
 Status: Ready to execute
 Last activity: 2026-05-03
 
@@ -53,6 +53,7 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 01-http-stability-credential-hardening P00 | 8 | 3 tasks | 14 files |
+| Phase 01-http-stability-credential-hardening P01 | 2min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -66,6 +67,8 @@ Recent decisions affecting current work:
 - Roadmap: HYG-01 (LICENSE choice: MIT vs Apache-2.0) is a requirements gate — must be resolved before Phase 5 planning begins
 - [Phase 01-http-stability-credential-hardening]: 01-00 used Approach B (t.Skip+godoc) for credentials/burrow tests vs Approach A (compile-RED) for httputil/readme — preserved existing PASS state per orchestrator note while still pinning future-symbol contracts
 - [Phase 01-http-stability-credential-hardening]: wellformed.html SSR fixture is synthetic — Bunny docs page is fully CSR (live curl returned 0 ssr-props matches in 760KB); used plan's documented synthesis fallback
+- [Phase 01-http-stability-credential-hardening]: BoundedRead uses io.LimitReader(r, cap+1) overflow-detection idiom; truncated slice is exactly cap bytes; ErrTruncated sentinel checkable via errors.Is
+- [Phase 01-http-stability-credential-hardening]: BURROW_MAX_RESPONSE_SIZE env override: positive int64 only; invalid/zero/negative silently fall back to DefaultMaxBodySize (100 MB) — same shape applies to BURROW_RATE_LIMIT/BURROW_RATE_BURST in 01-03
 
 ### Pending Todos
 
@@ -80,6 +83,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-03T19:36:16.904Z
-Stopped at: Completed 01-00-PLAN.md (RED test scaffolding for Phase 01)
+Last session: 2026-05-03T19:41:09.254Z
+Stopped at: Completed 01-01-PLAN.md (BoundedRead helper)
 Resume file: None
