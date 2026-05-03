@@ -79,7 +79,7 @@ the license is decided.
 - [x] 01-04-PLAN.md — Wave 2: RetryTransport (method-gated, full-jitter, Retry-After) + NewTransport composition (STAB-02/03, TEST-02)
 - [x] 01-05-PLAN.md — Wave 2: golang.org/x/net/html walker + regex fallback + ShapeHash (STAB-04, TEST-06)
 - [x] 01-06-PLAN.md — Wave 3: Callsite migration to BoundedRead + delete redundant retry loop + wire CheckShape (STAB-01/02/04)
-- [ ] 01-07-PLAN.md — Wave 3: appDeps.Diagnostics wireup; auth login + doctor warnings + CI notice (STAB-05/06)
+- [x] 01-07-PLAN.md — Wave 3: appDeps.Diagnostics wireup; auth login + doctor warnings + CI notice (STAB-05/06)
 
 **Risk**: Bunny rate-limit thresholds are LOW confidence (official docs 404'd). Conservative defaults (500ms base, 60s cap, 5 retries, full-jitter) must be validated empirically against real Bunny endpoints before this phase ships. Flag for contact with Bunny support if thresholds remain unverified.
 
