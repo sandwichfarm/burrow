@@ -100,9 +100,10 @@ func (a *App) Run(ctx context.Context, args []string) int {
 }
 
 type appDeps struct {
-	Config config.Manager
-	Creds  credentials.Manager
-	HTTP   *http.Client
+	Config      config.Manager
+	Creds       credentials.Manager
+	HTTP        *http.Client
+	Diagnostics credentials.Diagnostics
 }
 
 func (a *App) initDeps() (appDeps, error) {
@@ -117,7 +118,7 @@ func (a *App) initDeps() (appDeps, error) {
 
 	cfg := config.Manager{Dir: dir}
 
-	store := credentials.SelectStore(credentials.SelectOptions{
+	store, diag := credentials.SelectStoreWithDiagnostics(credentials.SelectOptions{
 		GOOS:      a.GOOS,
 		Runner:    a.Exec,
 		ConfigDir: dir,
@@ -130,8 +131,9 @@ func (a *App) initDeps() (appDeps, error) {
 	}
 
 	return appDeps{
-		Config: cfg,
-		Creds:  creds,
-		HTTP:   a.HTTP,
+		Config:      cfg,
+		Creds:       creds,
+		HTTP:        a.HTTP,
+		Diagnostics: diag,
 	}, nil
 }
