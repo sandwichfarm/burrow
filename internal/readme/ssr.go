@@ -1,11 +1,15 @@
 package readme
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html"
+	stdhtml "html"
+	"io"
 	"strings"
+
+	"golang.org/x/net/html"
 )
 
 type HubProps struct {
@@ -70,7 +74,88 @@ func ParseInitialProps(htmlDoc []byte) (HubProps, error) {
 	return props, nil
 }
 
+// ExtractRawProps returns the raw JSON bytes from the SSR script tag,
+// exposed so callers can run shape checks (CheckShape) without re-marshalling
+// the parsed HubProps. 01-06 contracts_cmd.go wireup consumes this to call
+// CheckShape after ParseInitialProps.
+func ExtractRawProps(htmlDoc []byte) ([]byte, error) {
+	return extractDataInitialProps(htmlDoc)
+}
+
+// extractDataInitialProps dispatches to the x/net/html tokenizer-based walker
+// first, falling back to the legacy string-search extractor on walker failure.
+// On total failure the walker error is returned for the clearer diagnostic.
 func extractDataInitialProps(htmlDoc []byte) ([]byte, error) {
+	b, err := extractDataInitialPropsHTML(htmlDoc)
+	if err == nil {
+		return b, nil
+	}
+	if b2, err2 := extractDataInitialPropsRegex(htmlDoc); err2 == nil {
+		return b2, nil
+	}
+	return nil, err
+}
+
+// extractDataInitialPropsHTML walks htmlDoc with golang.org/x/net/html's
+// streaming tokenizer, looking for `<script id="ssr-props" data-initial-props="...">`
+// and returning the decoded JSON contents of the data-initial-props attribute.
+//
+// Tokenizer attribute byte slices are reused across iterations (per the x/net
+// godoc and 01-RESEARCH Pitfall §2) so we copy via `string(v)` before retaining.
+// HTML entities are decoded defensively via stdlib `html.UnescapeString` —
+// idempotent on already-decoded text per 01-RESEARCH Pitfall §6.
+func extractDataInitialPropsHTML(htmlDoc []byte) ([]byte, error) {
+	if len(htmlDoc) == 0 {
+		return nil, errors.New("HTML is empty")
+	}
+	z := html.NewTokenizer(bytes.NewReader(htmlDoc))
+	for {
+		tt := z.Next()
+		if tt == html.ErrorToken {
+			if errors.Is(z.Err(), io.EOF) {
+				return nil, errors.New(`ssr-props script tag not found (id="ssr-props")`)
+			}
+			return nil, z.Err()
+		}
+		if tt != html.StartTagToken && tt != html.SelfClosingTagToken {
+			continue
+		}
+		name, hasAttr := z.TagName()
+		if string(name) != "script" || !hasAttr {
+			continue
+		}
+		var initial string
+		var isSSR bool
+		for {
+			k, v, more := z.TagAttr()
+			switch string(k) {
+			case "id":
+				if string(v) == "ssr-props" {
+					isSSR = true
+				}
+			case "data-initial-props":
+				initial = string(v) // string(...) copies; safe across iterations.
+			}
+			if !more {
+				break
+			}
+		}
+		if isSSR && initial != "" {
+			decoded := stdhtml.UnescapeString(initial)
+			decoded = strings.TrimSpace(decoded)
+			if decoded == "" {
+				return nil, errors.New("ssr-props data attribute is empty")
+			}
+			return []byte(decoded), nil
+		}
+	}
+}
+
+// extractDataInitialPropsRegex is the legacy string-search SSR extractor,
+// preserved as a fallback when the x/net/html walker rejects the document
+// (e.g. unterminated tags that the tokenizer treats as ErrorToken before
+// reaching the script tag). Logic unchanged from the pre-01-05 implementation.
+func extractDataInitialPropsRegex(htmlDoc []byte) ([]byte, error) {
 	if len(htmlDoc) == 0 {
 		return nil, errors.New("HTML is empty")
 	}
@@ -107,7 +192,7 @@ func extractDataInitialProps(htmlDoc []byte) ([]byte, error) {
 	}
 
 	encoded := s[attrIdx : attrIdx+end]
-	decoded := html.UnescapeString(encoded)
+	decoded := stdhtml.UnescapeString(encoded)
 	decoded = strings.TrimSpace(decoded)
 	if decoded == "" {
 		return nil, errors.New("ssr-props data attribute is empty")
