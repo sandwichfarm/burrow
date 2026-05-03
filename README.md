@@ -49,11 +49,27 @@ make coverage       # writes coverage.out and prints a function summary
 
 ### Install
 
-Install the `burrow` binary to your `$GOBIN` (or `$GOPATH/bin`):
+Install the `burrow` binary to your `$GOBIN` (or `$GOPATH/bin`, default `~/go/bin`):
 
 ```sh
 make install
-burrow --help
+```
+
+If `burrow --help` returns "command not found", `~/go/bin` isn't on your `PATH`. Either run it by full path:
+
+```sh
+~/go/bin/burrow --help
+```
+
+…or add the Go bin directory to your shell rc once:
+
+```sh
+# bash
+echo 'export PATH="$(go env GOPATH)/bin:$PATH"' >> ~/.bashrc && exec bash
+# zsh
+echo 'export PATH="$(go env GOPATH)/bin:$PATH"' >> ~/.zshrc && exec zsh
+# fish
+fish_add_path (go env GOPATH)/bin
 ```
 
 ### Optional analyzer binary
