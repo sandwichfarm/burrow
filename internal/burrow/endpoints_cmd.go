@@ -3,6 +3,7 @@ package burrow
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -15,6 +16,7 @@ import (
 	"github.com/sandwich/burrow/internal/bunny"
 	"github.com/sandwich/burrow/internal/cli"
 	"github.com/sandwich/burrow/internal/contracts"
+	"github.com/sandwich/burrow/internal/httputil"
 )
 
 func endpointsCommand(a *App, deps appDeps) *cli.Command {
@@ -244,7 +246,14 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 
 					httpClient := deps.HTTP
 					if httpClient == nil {
-						httpClient = &http.Client{}
+						httpClient = &http.Client{
+							Transport: httputil.NewTransport(httputil.Options{
+								Rate: httputil.RateLimitOptions{
+									Rate:  httputil.EnvRate(a.Env),
+									Burst: httputil.EnvBurst(a.Env),
+								},
+							}),
+						}
 					}
 					if callTimeout > 0 {
 						c := *httpClient
@@ -291,8 +300,11 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 					}
 					defer resp.Body.Close()
 
-					respBody, err := io.ReadAll(resp.Body)
+					respBody, err := httputil.BoundedRead(resp.Body, httputil.MaxBodySize(a.Env))
 					if err != nil {
+						if errors.Is(err, httputil.ErrTruncated) {
+							return cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("response too large: %w", err)}
+						}
 						return err
 					}
 

@@ -15,6 +15,7 @@ import (
 	"github.com/sandwich/burrow/internal/config"
 	"github.com/sandwich/burrow/internal/credentials"
 	"github.com/sandwich/burrow/internal/executil"
+	"github.com/sandwich/burrow/internal/httputil"
 )
 
 type BuildInfo struct {
@@ -41,6 +42,7 @@ type App struct {
 }
 
 func NewApp(build BuildInfo) *App {
+	env := os.Getenv
 	return &App{
 		Build: build,
 		Out:   os.Stdout,
@@ -48,11 +50,20 @@ func NewApp(build BuildInfo) *App {
 		In:    os.Stdin,
 		Now:   time.Now,
 		GOOS:  runtime.GOOS,
-		Env:   os.Getenv,
+		Env:   env,
 
 		UserConfigDir: os.UserConfigDir,
 		Exec:          executil.OSRunner{},
-		HTTP:          &http.Client{Timeout: 30 * time.Second},
+		HTTP: &http.Client{
+			Timeout: 30 * time.Second,
+			Transport: httputil.NewTransport(httputil.Options{
+				Rate: httputil.RateLimitOptions{
+					Rate:  httputil.EnvRate(env),
+					Burst: httputil.EnvBurst(env),
+				},
+				Retry: httputil.RetryOptions{},
+			}),
+		},
 	}
 }
 
