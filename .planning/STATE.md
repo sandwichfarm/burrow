@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-01-PLAN.md (BoundedRead helper)
-last_updated: "2026-05-03T19:41:09.256Z"
+stopped_at: Completed 01-03-PLAN.md (credentials CI gate + Diagnostics surface)
+last_updated: "2026-05-03T19:42:28.774Z"
 last_activity: 2026-05-03
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 01 (HTTP Stability + Credential Hardening) — EXECUTING
-Plan: 3 of 8
+Plan: 4 of 8
 Status: Ready to execute
 Last activity: 2026-05-03
 
@@ -54,6 +54,7 @@ Progress: [░░░░░░░░░░] 0%
 *Updated after each plan completion*
 | Phase 01-http-stability-credential-hardening P00 | 8 | 3 tasks | 14 files |
 | Phase 01-http-stability-credential-hardening P01 | 2min | 1 tasks | 1 files |
+| Phase 01-http-stability-credential-hardening P03 | 3min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,9 @@ Recent decisions affecting current work:
 - [Phase 01-http-stability-credential-hardening]: wellformed.html SSR fixture is synthetic — Bunny docs page is fully CSR (live curl returned 0 ssr-props matches in 760KB); used plan's documented synthesis fallback
 - [Phase 01-http-stability-credential-hardening]: BoundedRead uses io.LimitReader(r, cap+1) overflow-detection idiom; truncated slice is exactly cap bytes; ErrTruncated sentinel checkable via errors.Is
 - [Phase 01-http-stability-credential-hardening]: BURROW_MAX_RESPONSE_SIZE env override: positive int64 only; invalid/zero/negative silently fall back to DefaultMaxBodySize (100 MB) — same shape applies to BURROW_RATE_LIMIT/BURROW_RATE_BURST in 01-03
+- [Phase 01-http-stability-credential-hardening]: Reason strings in Diagnostics are verbatim and consumer-ready; 01-07 renders directly to stderr without interpolation
+- [Phase 01-http-stability-credential-hardening]: Forced BURROW_CREDENTIAL_STORE returns zero Diagnostics (user choice, not fallback); 01-07 must NOT warn in this case
+- [Phase 01-http-stability-credential-hardening]: IsCI duplicated intentionally in internal/credentials/ci.go and internal/httputil/ci.go; promotion to internal/util/ deferred until third caller
 
 ### Pending Todos
 
@@ -83,6 +87,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-03T19:41:09.254Z
-Stopped at: Completed 01-01-PLAN.md (BoundedRead helper)
+Last session: 2026-05-03T19:42:28.772Z
+Stopped at: Completed 01-03-PLAN.md (credentials CI gate + Diagnostics surface)
 Resume file: None

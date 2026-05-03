@@ -75,7 +75,7 @@ the license is decided.
 - [x] 01-00-PLAN.md — Wave 0: Test scaffolding + HTML fixtures (RED stubs for TEST-01/02/06/07)
 - [x] 01-01-PLAN.md — Wave 1: BoundedRead + ErrTruncated in internal/httputil (STAB-01, TEST-01)
 - [ ] 01-02-PLAN.md — Wave 1: In-house token bucket + RateLimitedTransport + IsCI helper (STAB-02, STAB-06)
-- [ ] 01-03-PLAN.md — Wave 1: credentials IsCI + Diagnostics + SelectStoreWithDiagnostics CI gate (STAB-05/06, TEST-07)
+- [x] 01-03-PLAN.md — Wave 1: credentials IsCI + Diagnostics + SelectStoreWithDiagnostics CI gate (STAB-05/06, TEST-07)
 - [ ] 01-04-PLAN.md — Wave 2: RetryTransport (method-gated, full-jitter, Retry-After) + NewTransport composition (STAB-02/03, TEST-02)
 - [ ] 01-05-PLAN.md — Wave 2: golang.org/x/net/html walker + regex fallback + ShapeHash (STAB-04, TEST-06)
 - [ ] 01-06-PLAN.md — Wave 3: Callsite migration to BoundedRead + delete redundant retry loop + wire CheckShape (STAB-01/02/04)

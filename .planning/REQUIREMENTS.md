@@ -13,8 +13,8 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [ ] **STAB-02**: A `RateLimitedTransport` wraps the shared HTTP client used by every command, applying per-host token-bucket throttling, parsing `Retry-After` (integer seconds and HTTP-date), and using full-jitter exponential backoff with conservative defaults (500ms base, 60s cap, ≤5 retries).
 - [ ] **STAB-03**: Auto-retry is gated by HTTP method: `GET`/`HEAD`/`OPTIONS` retry on `429` and `5xx`; `POST`/`PUT`/`PATCH`/`DELETE` never auto-retry, even on `429`. Non-idempotent failures surface immediately with a clear error.
 - [ ] **STAB-04**: `contracts sync` HTML extraction uses `golang.org/x/net/html` to walk the document; falls back to a regex pass when SSR props are missing; and detects shape changes (page hash mismatch) emitting a clear warning before any user-visible failure.
-- [ ] **STAB-05**: When the credential store auto-falls-back to the plaintext `file` backend (because no native store is available), `auth login` and `doctor` emit an explicit stderr warning. `doctor` flags `file` as a security concern.
-- [ ] **STAB-06**: macOS Keychain is skipped automatically in CI environments (`CI=true` or `GITHUB_ACTIONS=true`); `doctor` documents `BUNNY_API_KEY` as the supported CI auth pattern.
+- [x] **STAB-05**: When the credential store auto-falls-back to the plaintext `file` backend (because no native store is available), `auth login` and `doctor` emit an explicit stderr warning. `doctor` flags `file` as a security concern.
+- [x] **STAB-06**: macOS Keychain is skipped automatically in CI environments (`CI=true` or `GITHUB_ACTIONS=true`); `doctor` documents `BUNNY_API_KEY` as the supported CI auth pattern.
 
 ### Contract — Bundled, OpenAPI-Sourced, Multi-Key-Aware
 
@@ -132,8 +132,8 @@ Populated by the roadmapper (2026-05-03).
 | STAB-02 | Phase 1 | Pending |
 | STAB-03 | Phase 1 | Pending |
 | STAB-04 | Phase 1 | Pending |
-| STAB-05 | Phase 1 | Pending |
-| STAB-06 | Phase 1 | Pending |
+| STAB-05 | Phase 1 | Complete |
+| STAB-06 | Phase 1 | Complete |
 | CONT-01 | Phase 2 | Pending |
 | CONT-02 | Phase 2 | Pending |
 | CONT-03 | Phase 2 | Pending |
