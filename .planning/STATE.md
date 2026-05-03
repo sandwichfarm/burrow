@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-05-PLAN.md
-last_updated: "2026-05-03T19:51:58.630Z"
+stopped_at: Completed 01-06-PLAN.md
+last_updated: "2026-05-03T20:02:02.855Z"
 last_activity: 2026-05-03
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 01 (HTTP Stability + Credential Hardening) — EXECUTING
-Plan: 7 of 8
+Plan: 8 of 8
 Status: Ready to execute
 Last activity: 2026-05-03
 
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P02 | 2min | 2 tasks | 2 files |
 | Phase 01 P04 | 9min | 2 tasks | 2 files |
 | Phase 01-http-stability-credential-hardening P05 | 4min | 3 tasks | 4 files |
+| Phase 01-http-stability-credential-hardening P06 | 5min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,9 @@ Recent decisions affecting current work:
 - [Phase 01-http-stability-credential-hardening]: Plan 01-05: Walker is primary, regex is fallback (extractDataInitialPropsHTML first; extractDataInitialPropsRegex on walker error); walker error returned on total dispatcher failure for clearer diagnostic
 - [Phase 01-http-stability-credential-hardening]: Plan 01-05: ShapeHash = SHA-256 over alphabetically-sorted top-level keys (NULL-byte separated); baked baseline 8cd1a0ba36f5f29ed7795b68961bc15e4ad9150d9e5b14e8e4bdcd4f3bc8822d covers 5 keys (apiDefinitions, document, oasPublicUrl, reqUrl, sidebar); shape drift = warn-and-continue, not hard error
 - [Phase 01-http-stability-credential-hardening]: Plan 01-05: ExtractRawProps exported on internal/readme so 01-06 contracts_cmd.go can call CheckShape on raw SSR JSON without re-marshalling HubProps
+- [Phase 01-http-stability-credential-hardening]: Kept bare-client fallbacks in command code with NewTransport installed (not deleted) to prevent regressions if any test path bypasses NewApp.
+- [Phase 01-http-stability-credential-hardening]: Retained fetchURL as a thin httpClient.Do + BoundedRead wrapper (not inlined) to keep header injection and 4xx branching DRY across the 3 sync call sites.
+- [Phase 01-http-stability-credential-hardening]: ErrTruncated raised to ExitCodeError with %w wrapping so errors.Is still works for callers and CI scripts can detect via non-zero exit code.
 
 ### Pending Todos
 
@@ -99,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-03T19:51:58.627Z
-Stopped at: Completed 01-05-PLAN.md
+Last session: 2026-05-03T20:01:46.301Z
+Stopped at: Completed 01-06-PLAN.md
 Resume file: None
