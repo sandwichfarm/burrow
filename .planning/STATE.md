@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-03-PLAN.md (credentials CI gate + Diagnostics surface)
-last_updated: "2026-05-03T19:42:28.774Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-05-03T19:43:10.688Z"
 last_activity: 2026-05-03
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 01 (HTTP Stability + Credential Hardening) — EXECUTING
-Plan: 4 of 8
+Plan: 5 of 8
 Status: Ready to execute
 Last activity: 2026-05-03
 
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-http-stability-credential-hardening P00 | 8 | 3 tasks | 14 files |
 | Phase 01-http-stability-credential-hardening P01 | 2min | 1 tasks | 1 files |
 | Phase 01-http-stability-credential-hardening P03 | 3min | 2 tasks | 5 files |
+| Phase 01 P02 | 2min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,8 @@ Recent decisions affecting current work:
 - [Phase 01-http-stability-credential-hardening]: Reason strings in Diagnostics are verbatim and consumer-ready; 01-07 renders directly to stderr without interpolation
 - [Phase 01-http-stability-credential-hardening]: Forced BURROW_CREDENTIAL_STORE returns zero Diagnostics (user choice, not fallback); 01-07 must NOT warn in this case
 - [Phase 01-http-stability-credential-hardening]: IsCI duplicated intentionally in internal/credentials/ci.go and internal/httputil/ci.go; promotion to internal/util/ deferred until third caller
+- [Phase 01]: Plan 01-02: TokenBucket exported (NewTokenBucket constructor); RateLimitedTransport uses flat fields; RateLimitOptions.Burst is int matching EnvBurst; in-house token bucket (no x/time/rate)
+- [Phase 01]: Plan 01-02: IsCI duplicated in internal/httputil/ci.go and (per 01-06) internal/credentials/ci.go to avoid cross-package import; ~5 LOC each. Promote to internal/envutil if a third consumer emerges
 
 ### Pending Todos
 
@@ -87,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-03T19:42:28.772Z
-Stopped at: Completed 01-03-PLAN.md (credentials CI gate + Diagnostics surface)
+Last session: 2026-05-03T19:43:03.497Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
