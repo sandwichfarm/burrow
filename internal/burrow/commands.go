@@ -3,8 +3,8 @@ package burrow
 import (
 	"bufio"
 	"context"
-	"fmt"
 	"flag"
+	"fmt"
 	"io"
 	"os"
 	"strings"
@@ -62,8 +62,12 @@ func authCommand(a *App, deps appDeps) *cli.Command {
 					}
 					storeName := deps.Creds.Store.Name()
 					_, _ = fmt.Fprintf(a.Out, "Stored API key in %s\n", storeName)
-					if storeName == "file" {
-						_, _ = fmt.Fprintln(a.Err, "Warning: using file credential storage fallback (plaintext). Consider configuring keychain/secret-tool/pass/registry.")
+					if deps.Diagnostics.AutoFellBackToFile {
+						_, _ = fmt.Fprintf(a.Err, "Warning: using file credential storage fallback (plaintext) — %s\n", deps.Diagnostics.Reason)
+					} else if storeName == "file" {
+						// User explicitly forced file store via BURROW_CREDENTIAL_STORE=file.
+						// Still note plaintext, but softer — they already know.
+						_, _ = fmt.Fprintln(a.Err, "Note: file credential storage selected (plaintext, BURROW_CREDENTIAL_STORE=file).")
 					}
 					return nil
 				},
