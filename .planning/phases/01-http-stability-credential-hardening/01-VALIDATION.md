@@ -59,7 +59,7 @@ created: 2026-05-03
 | 1-05-02 | 05-html-walker | 2 | STAB-04 | unit (regex fallback) | `go test ./internal/readme/... -run TestSSR_RegexFallback` | ❌ W0 | ⬜ pending |
 | 1-05-03 | 05-html-walker | 2 | STAB-04 | unit (DOM walker missing tag) | `go test ./internal/readme/... -run TestSSR_MissingTag` | ❌ W0 | ⬜ pending |
 | 1-05-04 | 05-html-walker | 2 | STAB-04 | unit (shape change warning) | `go test ./internal/readme/... -run TestSSR_ShapeChangeWarning` | ❌ W0 | ⬜ pending |
-| 1-05-05 | 05-html-walker | 2 | TEST-06 | fixture-driven full pass | `go test ./internal/readme/... ./internal/scrape/...` | ❌ W0 | ⬜ pending |
+| 1-05-05 | 05-html-walker | 2 | TEST-06 | fixture-driven full pass (existing scrape suite stays green; no NEW scrape tests this phase — see 01-05 "Deferred from Phase 1" note) | `go test ./internal/readme/... ./internal/scrape/...` | ❌ W0 | ⬜ pending |
 | 1-06-01 | 06-credential-warnings | 1 | STAB-05 | unit (file-store warns) | `go test ./internal/credentials/... -run TestSelectStore_FileFallbackWarning` | ❌ W0 | ⬜ pending |
 | 1-06-02 | 06-credential-warnings | 1 | STAB-06 | unit (CI skips Keychain) | `go test ./internal/credentials/... -run TestSelectStore_CISkipsKeychain` | ❌ W0 | ⬜ pending |
 | 1-06-03 | 06-credential-warnings | 1 | TEST-07 | unit (each backend failure mode) | `go test ./internal/credentials/... -run TestStore_FailureModes` | ❌ W0 | ⬜ pending |
