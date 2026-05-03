@@ -12,7 +12,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [x] **STAB-01**: All HTTP response bodies are read through a bounded-size helper (`internal/httputil`) that caps memory usage and surfaces a typed truncation error when the cap is exceeded. No call site uses `io.ReadAll` against an arbitrary server.
 - [x] **STAB-02**: A `RateLimitedTransport` wraps the shared HTTP client used by every command, applying per-host token-bucket throttling, parsing `Retry-After` (integer seconds and HTTP-date), and using full-jitter exponential backoff with conservative defaults (500ms base, 60s cap, ≤5 retries).
 - [x] **STAB-03**: Auto-retry is gated by HTTP method: `GET`/`HEAD`/`OPTIONS` retry on `429` and `5xx`; `POST`/`PUT`/`PATCH`/`DELETE` never auto-retry, even on `429`. Non-idempotent failures surface immediately with a clear error.
-- [ ] **STAB-04**: `contracts sync` HTML extraction uses `golang.org/x/net/html` to walk the document; falls back to a regex pass when SSR props are missing; and detects shape changes (page hash mismatch) emitting a clear warning before any user-visible failure.
+- [x] **STAB-04**: `contracts sync` HTML extraction uses `golang.org/x/net/html` to walk the document; falls back to a regex pass when SSR props are missing; and detects shape changes (page hash mismatch) emitting a clear warning before any user-visible failure.
 - [x] **STAB-05**: When the credential store auto-falls-back to the plaintext `file` backend (because no native store is available), `auth login` and `doctor` emit an explicit stderr warning. `doctor` flags `file` as a security concern.
 - [x] **STAB-06**: macOS Keychain is skipped automatically in CI environments (`CI=true` or `GITHUB_ACTIONS=true`); `doctor` documents `BUNNY_API_KEY` as the supported CI auth pattern.
 
@@ -131,7 +131,7 @@ Populated by the roadmapper (2026-05-03).
 | STAB-01 | Phase 1 | Complete |
 | STAB-02 | Phase 1 | Complete |
 | STAB-03 | Phase 1 | Complete |
-| STAB-04 | Phase 1 | Pending |
+| STAB-04 | Phase 1 | Complete |
 | STAB-05 | Phase 1 | Complete |
 | STAB-06 | Phase 1 | Complete |
 | CONT-01 | Phase 2 | Pending |
