@@ -18,12 +18,13 @@ import (
 
 	"github.com/sandwich/burrow/internal/cli"
 	"github.com/sandwich/burrow/internal/contracts"
+	"github.com/sandwich/burrow/internal/httputil"
 	"github.com/sandwich/burrow/internal/scrape"
 )
 
 type analyzerInput struct {
-	URL     string            `json:"url"`
-	HTML    string            `json:"html"`
+	URL      string             `json:"url"`
+	HTML     string             `json:"html"`
 	Contract contracts.Contract `json:"contract"`
 }
 
@@ -114,7 +115,7 @@ func scrapeCommand(a *App, deps appDeps) *cli.Command {
 						httpClient = &http.Client{Timeout: 30 * time.Second}
 					}
 
-					urls, err := fetchSitemap(ctx, httpClient, sitemapURL)
+					urls, err := fetchSitemap(ctx, httpClient, a.Env, sitemapURL)
 					if err != nil {
 						return err
 					}
@@ -245,7 +246,7 @@ func scrapeCommand(a *App, deps appDeps) *cli.Command {
 							return err
 						}
 
-						html, sha, snapPath, err := fetchSnapshot(ctx, httpClient, runSnapshotDir, job.ID, job.URL)
+						html, sha, snapPath, err := fetchSnapshot(ctx, httpClient, a.Env, runSnapshotDir, job.ID, job.URL)
 						if err != nil {
 							job.Status = scrape.StatusFailed
 							job.LastError = err.Error()
@@ -341,7 +342,7 @@ type sitemapIndex struct {
 	} `xml:"sitemap"`
 }
 
-func fetchSitemap(ctx context.Context, httpClient *http.Client, root string) ([]string, error) {
+func fetchSitemap(ctx context.Context, httpClient *http.Client, env func(string) string, root string) ([]string, error) {
 	type item struct {
 		url   string
 		depth int
@@ -364,7 +365,7 @@ func fetchSitemap(ctx context.Context, httpClient *http.Client, root string) ([]
 		}
 		seenPages[cur.url] = struct{}{}
 
-		b, err := fetchText(ctx, httpClient, cur.url)
+		b, err := fetchText(ctx, httpClient, env, cur.url)
 		if err != nil {
 			return nil, err
 		}
@@ -401,7 +402,7 @@ func fetchSitemap(ctx context.Context, httpClient *http.Client, root string) ([]
 	return out, nil
 }
 
-func fetchText(ctx context.Context, httpClient *http.Client, u string) ([]byte, error) {
+func fetchText(ctx context.Context, httpClient *http.Client, env func(string) string, u string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
@@ -414,10 +415,10 @@ func fetchText(ctx context.Context, httpClient *http.Client, u string) ([]byte, 
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 400 {
-		b, _ := io.ReadAll(resp.Body)
+		b, _ := httputil.BoundedRead(resp.Body, 4*1024)
 		return nil, fmt.Errorf("fetch %s: %s (%s)", u, resp.Status, strings.TrimSpace(string(b)))
 	}
-	return io.ReadAll(resp.Body)
+	return httputil.BoundedRead(resp.Body, httputil.MaxBodySize(env))
 }
 
 func defaultScrapeQueuePath(a *App, deps appDeps) string {
@@ -434,7 +435,7 @@ func defaultScrapeSnapshotDir(a *App, deps appDeps) string {
 	return filepath.Join(deps.Config.Dir, "scrape-snapshots")
 }
 
-func fetchSnapshot(ctx context.Context, httpClient *http.Client, dir string, id string, url string) ([]byte, string, string, error) {
+func fetchSnapshot(ctx context.Context, httpClient *http.Client, env func(string) string, dir string, id string, url string) ([]byte, string, string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, "", "", err
@@ -447,10 +448,10 @@ func fetchSnapshot(ctx context.Context, httpClient *http.Client, dir string, id 
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 400 {
-		b, _ := io.ReadAll(resp.Body)
+		b, _ := httputil.BoundedRead(resp.Body, 4*1024)
 		return nil, "", "", fmt.Errorf("fetch %s: %s (%s)", url, resp.Status, strings.TrimSpace(string(b)))
 	}
-	b, err := io.ReadAll(resp.Body)
+	b, err := httputil.BoundedRead(resp.Body, httputil.MaxBodySize(env))
 	if err != nil {
 		return nil, "", "", err
 	}
