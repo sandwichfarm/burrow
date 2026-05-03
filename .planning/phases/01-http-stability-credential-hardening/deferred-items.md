@@ -20,12 +20,14 @@ violations BEFORE Task 3 began (verified via `git stash` then re-running
 - `internal/burrow/contracts_import_openapi_test.go` (trailing blank line)
 - `internal/burrow/doctor_cmd.go` (trailing blank line)
 - `internal/burrow/http_mock_test.go` (trailing blank line)
-- `internal/burrow/scrape_cmd.go` (struct tag/field alignment in `analyzerInput`)
+- ~~`internal/burrow/scrape_cmd.go` (struct tag/field alignment in `analyzerInput`)~~ — fixed in 01-06 (file was already being edited for BoundedRead migration)
 
 **Recommendation:** Run `gofmt -w internal/` as a one-shot hygiene commit
 between Wave 1 and Wave 2 of Phase 01, or fold into 01-07 (transport-wireup)
 which already touches `commands.go` and `app.go`. CI's `gofmt -l .` gate will
 fail until these are fixed.
 
-**Status:** Logged, not fixed (pre-existing, out of scope for 01-00 RED
-scaffolding plan).
+**Status:** Logged, mostly not fixed (pre-existing, out of scope per SCOPE
+BOUNDARY rule). 01-06 opportunistically fixed `scrape_cmd.go` because that
+file was being modified anyway and the acceptance criterion required
+`gofmt -l internal/burrow/scrape_cmd.go` to be empty.

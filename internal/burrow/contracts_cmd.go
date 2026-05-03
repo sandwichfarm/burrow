@@ -8,8 +8,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -19,6 +17,7 @@ import (
 
 	"github.com/sandwich/burrow/internal/cli"
 	"github.com/sandwich/burrow/internal/contracts"
+	"github.com/sandwich/burrow/internal/httputil"
 	"github.com/sandwich/burrow/internal/openapi"
 	"github.com/sandwich/burrow/internal/readme"
 )
@@ -171,7 +170,14 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						sourceID = importURL
 						httpClient := deps.HTTP
 						if httpClient == nil {
-							httpClient = &http.Client{}
+							httpClient = &http.Client{
+								Transport: httputil.NewTransport(httputil.Options{
+									Rate: httputil.RateLimitOptions{
+										Rate:  httputil.EnvRate(a.Env),
+										Burst: httputil.EnvBurst(a.Env),
+									},
+								}),
+							}
 						}
 						req, err := http.NewRequestWithContext(ctx, http.MethodGet, importURL, nil)
 						if err != nil {
@@ -184,10 +190,16 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						}
 						defer resp.Body.Close()
 						if resp.StatusCode >= 400 {
-							body, _ := io.ReadAll(resp.Body)
+							body, _ := httputil.BoundedRead(resp.Body, 4*1024)
 							return cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("fetch %s: %s (%s)", importURL, resp.Status, strings.TrimSpace(string(body)))}
 						}
-						b, err = io.ReadAll(resp.Body)
+						b, err = httputil.BoundedRead(resp.Body, httputil.MaxBodySize(a.Env))
+						if err != nil {
+							if errors.Is(err, httputil.ErrTruncated) {
+								return cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("fetch %s: %w", importURL, err)}
+							}
+							return err
+						}
 					}
 					if err != nil {
 						return err
@@ -255,7 +267,14 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 
 					httpClient := deps.HTTP
 					if httpClient == nil {
-						httpClient = &http.Client{}
+						httpClient = &http.Client{
+							Transport: httputil.NewTransport(httputil.Options{
+								Rate: httputil.RateLimitOptions{
+									Rate:  httputil.EnvRate(a.Env),
+									Burst: httputil.EnvBurst(a.Env),
+								},
+							}),
+						}
 					}
 					if syncTimeout > 0 {
 						c := *httpClient
@@ -279,13 +298,18 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						httpClient = &c
 					}
 
-					rootHTML, err := fetchURL(ctx, httpClient, hubURL)
+					rootHTML, err := fetchURL(ctx, httpClient, a.Env, hubURL)
 					if err != nil {
 						return err
 					}
 					rootProps, err := readme.ParseInitialProps(rootHTML)
 					if err != nil {
 						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+					if rawSSR, errExtract := readme.ExtractRawProps(rootHTML); errExtract == nil {
+						if changed, got, errShape := readme.CheckShape(rawSSR); errShape == nil && changed {
+							_, _ = fmt.Fprintf(a.Err, "Warning: Bunny docs SSR shape changed (got %s, expected %s) — sync may be incomplete\n", got, readme.ExpectedShapeHash())
+						}
 					}
 
 					refPrefix := referencePrefix(u.Path)
@@ -318,7 +342,7 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						}
 
 						endpointPageURL := referenceURL(u, refPrefix, endpointSlug)
-						pageHTML, err := fetchURL(ctx, httpClient, endpointPageURL)
+						pageHTML, err := fetchURL(ctx, httpClient, a.Env, endpointPageURL)
 						if err != nil {
 							return err
 						}
@@ -334,7 +358,7 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						sourceID := ""
 						if hasDef && strings.TrimSpace(apiDef.Source.SyncURL) != "" {
 							specURL := strings.TrimSpace(apiDef.Source.SyncURL)
-							specBytes, err = fetchURL(ctx, httpClient, specURL)
+							specBytes, err = fetchURL(ctx, httpClient, a.Env, specURL)
 							if err != nil {
 								return err
 							}
@@ -382,28 +406,12 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 	}
 }
 
-func fetchURL(ctx context.Context, httpClient *http.Client, url string) ([]byte, error) {
-	const maxAttempts = 3
-	var lastErr error
-	for attempt := 1; attempt <= maxAttempts; attempt++ {
-		b, err := fetchURLOnce(ctx, httpClient, url)
-		if err == nil {
-			return b, nil
-		}
-		lastErr = err
-		if attempt < maxAttempts && shouldRetryFetch(err) {
-			if err := sleepWithContext(ctx, backoff(attempt)); err != nil {
-				return nil, err
-			}
-			continue
-		}
-		return nil, err
-	}
-	return nil, lastErr
-}
-
-func fetchURLOnce(ctx context.Context, httpClient *http.Client, url string) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+// fetchURL issues a GET against u and returns the response body. Retries are
+// handled by the rate-limited / method-gated retry transport installed on
+// App.HTTP via httputil.NewTransport (see internal/burrow/app.go); this helper
+// no longer wraps a manual retry loop.
+func fetchURL(ctx context.Context, httpClient *http.Client, env func(string) string, u string) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -416,12 +424,16 @@ func fetchURLOnce(ctx context.Context, httpClient *http.Client, url string) ([]b
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
 	if resp.StatusCode >= 400 {
-		return nil, cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("fetch %s: %s (%s)", url, resp.Status, strings.TrimSpace(string(body)))}
+		body, _ := httputil.BoundedRead(resp.Body, 4*1024)
+		return nil, cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("fetch %s: %s (%s)", u, resp.Status, strings.TrimSpace(string(body)))}
+	}
+	body, err := httputil.BoundedRead(resp.Body, httputil.MaxBodySize(env))
+	if err != nil {
+		if errors.Is(err, httputil.ErrTruncated) {
+			return nil, cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("fetch %s: %w", u, err)}
+		}
+		return nil, err
 	}
 	return body, nil
 }
@@ -446,45 +458,6 @@ func referenceURL(base *url.URL, prefix string, slug string) string {
 	u.Fragment = ""
 	u.Path = prefix + "/reference/" + url.PathEscape(slug)
 	return u.String()
-}
-
-func shouldRetryFetch(err error) bool {
-	if err == nil {
-		return false
-	}
-	if errors.Is(err, io.EOF) {
-		return true
-	}
-	var nerr net.Error
-	if errors.As(err, &nerr) {
-		return nerr.Timeout() || nerr.Temporary()
-	}
-	return false
-}
-
-func backoff(attempt int) time.Duration {
-	switch attempt {
-	case 1:
-		return 200 * time.Millisecond
-	case 2:
-		return 750 * time.Millisecond
-	default:
-		return 2 * time.Second
-	}
-}
-
-func sleepWithContext(ctx context.Context, d time.Duration) error {
-	if d <= 0 {
-		return nil
-	}
-	t := time.NewTimer(d)
-	defer t.Stop()
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	case <-t.C:
-		return nil
-	}
 }
 
 func defaultContractPath(a *App, deps appDeps) string {
