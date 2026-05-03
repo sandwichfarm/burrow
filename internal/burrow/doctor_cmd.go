@@ -43,6 +43,12 @@ func doctorCommand(a *App, deps appDeps) *cli.Command {
 				storeName = deps.Creds.Store.Name()
 			}
 			_, _ = fmt.Fprintf(a.Out, "Credential store: %s\n", storeName)
+			if storeName == "file" || deps.Diagnostics.AutoFellBackToFile {
+				_, _ = fmt.Fprintln(a.Out, "  WARNING: plaintext storage — install secret-tool, keyring, or pass for OS-native storage")
+				if deps.Diagnostics.Reason != "" {
+					_, _ = fmt.Fprintf(a.Out, "  (reason: %s)\n", deps.Diagnostics.Reason)
+				}
+			}
 
 			if strings.TrimSpace(a.Env(credentials.EnvAPIKey)) != "" {
 				_, _ = fmt.Fprintf(a.Out, "API key: set (%s)\n", "env:"+credentials.EnvAPIKey)
@@ -70,6 +76,11 @@ func doctorCommand(a *App, deps appDeps) *cli.Command {
 				_, _ = fmt.Fprintf(a.Out, "Env: BURROW_LLM_ANALYZER=%s\n", a.Env("BURROW_LLM_ANALYZER"))
 			}
 
+			if credentials.IsCI(a.Env) {
+				_, _ = fmt.Fprintln(a.Out, "CI mode detected (CI=true or GITHUB_ACTIONS=true)")
+				_, _ = fmt.Fprintln(a.Out, "For headless auth, set BUNNY_API_KEY env var.")
+			}
+
 			if a.Exec != nil {
 				_, _ = fmt.Fprintln(a.Out, "Tools:")
 				for _, tool := range []string{"security", "secret-tool", "pass", "reg", "powershell", "stty"} {
@@ -85,4 +96,3 @@ func doctorCommand(a *App, deps appDeps) *cli.Command {
 		},
 	}
 }
-

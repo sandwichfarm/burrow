@@ -16,9 +16,9 @@ violations BEFORE Task 3 began (verified via `git stash` then re-running
 - `internal/credentials/pass_store.go`
 - `internal/credentials/registry_store_test.go`
 - `internal/credentials/secret_tool_store.go`
-- `internal/burrow/commands.go` (import ordering: `flag` after `fmt`)
+- ~~`internal/burrow/commands.go` (import ordering: `flag` after `fmt`)~~ — fixed in 01-07 (file was being edited for Diagnostics warning text)
 - `internal/burrow/contracts_import_openapi_test.go` (trailing blank line)
-- `internal/burrow/doctor_cmd.go` (trailing blank line)
+- ~~`internal/burrow/doctor_cmd.go` (trailing blank line)~~ — fixed in 01-07 (file was being edited for WARNING + CI notice)
 - `internal/burrow/http_mock_test.go` (trailing blank line)
 - ~~`internal/burrow/scrape_cmd.go` (struct tag/field alignment in `analyzerInput`)~~ — fixed in 01-06 (file was already being edited for BoundedRead migration)
 

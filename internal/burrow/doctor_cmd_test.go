@@ -63,7 +63,6 @@ func TestDoctor_PrintsEnvAndTools(t *testing.T) {
 // implements the doctor output the assertions look for.
 func TestDoctor_FileStoreFlag(t *testing.T) {
 	t.Parallel()
-	t.Skip("RED: doctor file-store warning emitted by 07-auth-doctor-warnings (Wave 2); turns GREEN then.")
 
 	cfgDir := t.TempDir()
 	env := map[string]string{
@@ -102,7 +101,6 @@ func TestDoctor_FileStoreFlag(t *testing.T) {
 // (07-auth-doctor-warnings) implements the notice text.
 func TestDoctor_CINotice(t *testing.T) {
 	t.Parallel()
-	t.Skip("RED: doctor CI notice emitted by 07-auth-doctor-warnings (Wave 2); turns GREEN then.")
 
 	cfgDir := t.TempDir()
 	env := map[string]string{
