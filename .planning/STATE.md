@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-06-PLAN.md
-last_updated: "2026-05-04T20:03:08.417Z"
+stopped_at: Completed 03-07-PLAN.md (cli.Command Examples + grouped root help)
+last_updated: "2026-05-04T20:10:52.968Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 25
-  completed_plans: 23
-  percent: 92
+  completed_plans: 24
+  percent: 96
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 03 (Output Formatter + UX Polish) — EXECUTING
-Plan: 6 of 9
+Plan: 7 of 9
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -73,6 +73,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-output-formatter-ux-polish P05 | 4min | 1 tasks | 3 files |
 | Phase 03 P04 | 3min | 1 tasks | 2 files |
 | Phase 03-output-formatter-ux-polish P06 | 2min | 1 tasks | 4 files |
+| Phase 03-output-formatter-ux-polish P07 | 4min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -133,6 +134,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Structured-formats-never-colored regression test in color_test.go iterates json|yaml|tsv and asserts !bytes.Contains(output, []byte{0x1b}). Locks UX-06's CONTEXT lock as a runtime invariant rather than convention.
 - [Phase 03-output-formatter-ux-polish]: version --json wire shape locked: {version, commit, date, go_version} exactly 4 keys, snake_case, single-line JSON + \n
 - [Phase 03-output-formatter-ux-polish]: Examples field omitted from versionCommand cli.Command literal (cli.Command lacks Examples field today; plan 03-07 introduces it)
+- [Phase 03-output-formatter-ux-polish]: Static rootHelpGroups slice + 'Other:' fallback section: declarative grouping with grep-friendly mapping; future commands without group registration still render under 'Other:' rather than disappearing.
+- [Phase 03-output-formatter-ux-polish]: Examples []string (not Examples Example struct): simplest possible shape; aligns with curl/git/docker --help; per-leaf literals co-located with command definitions for navigability.
 
 ### Pending Todos
 
@@ -147,6 +150,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T20:03:08.413Z
-Stopped at: Completed 03-06-PLAN.md
+Last session: 2026-05-04T20:10:52.965Z
+Stopped at: Completed 03-07-PLAN.md (cli.Command Examples + grouped root help)
 Resume file: None
