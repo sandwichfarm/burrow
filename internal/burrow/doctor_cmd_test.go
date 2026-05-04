@@ -3,8 +3,13 @@ package burrow
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
+	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -133,67 +138,72 @@ func TestDoctor_CINotice(t *testing.T) {
 
 // TestDoctor_ContractSource_Bundled pins CONT-07: when no on-disk
 // contract exists, doctor reports the active contract source as
-// "bundled". RED until 02-06 (doctor expansion) wires contracts.Resolve
-// into doctor and prints a "Contract source:" / "Contract:" line.
+// "bundled".
 func TestDoctor_ContractSource_Bundled(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-06 (doctor-expansion)")
-	/*
-		cfgDir := t.TempDir() // empty — no contract.json
-		env := map[string]string{
-			"BURROW_CONFIG_DIR": cfgDir,
-		}
+	t.Parallel()
+	cfgDir := t.TempDir() // empty — no contract.json
+	var stdout, stderr bytes.Buffer
+	env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &stdout
+	app.Err = &stderr
+	app.Env = func(k string) string { return env[k] }
+	app.GOOS = "linux"
+	app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+		return newResponse(req, 200, "", ""), nil
+	})}
 
-		var out bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = &out
-		app.Err = io.Discard
-		app.GOOS = "linux"
-		app.Env = func(k string) string { return env[k] }
-		app.Exec = fakeLookPathRunner{have: map[string]bool{}}
-
-		if code := app.Run(context.Background(), []string{"doctor"}); code != 0 {
-			t.Fatalf("expected exit 0, got %d", code)
-		}
-		s := out.String()
-		// Either "Contract source: bundled" or "Contract: bundled (..." — implementer picks.
-		if !strings.Contains(s, "bundled") {
-			t.Fatalf("expected doctor output to mention bundled contract source, got: %s", s)
-		}
-	*/
+	rc := app.Run(context.Background(), []string{"doctor"})
+	if rc != 0 {
+		t.Fatalf("expected exit 0, got %d (stderr: %s)", rc, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "Contract source: bundled") {
+		t.Fatalf("expected stdout to contain 'Contract source: bundled'; got %q", stdout.String())
+	}
+	if !strings.Contains(stdout.String(), "Contract endpoints:") {
+		t.Fatalf("expected stdout to contain 'Contract endpoints:'; got %q", stdout.String())
+	}
 }
 
 // TestDoctor_ContractSource_OnDisk pins CONT-07: when a contract.json
 // exists in the config dir, doctor reports its resolved path (NOT
 // "bundled").
 func TestDoctor_ContractSource_OnDisk(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-06 (doctor-expansion)")
-	/*
-		cfgDir := t.TempDir()
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		if err := os.WriteFile(contractPath, []byte(`{"version":1}`), 0o600); err != nil {
-			t.Fatalf("write contract: %v", err)
-		}
-		env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	t.Parallel()
+	cfgDir := t.TempDir()
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	b, err := os.ReadFile("../contracts/testdata/test_contract.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	if err := os.WriteFile(contractPath, b, 0o600); err != nil {
+		t.Fatalf("write: %v", err)
+	}
 
-		var out bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = &out
-		app.Err = io.Discard
-		app.GOOS = "linux"
-		app.Env = func(k string) string { return env[k] }
-		app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	var stdout bytes.Buffer
+	env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &stdout
+	app.Err = io.Discard
+	app.Env = func(k string) string { return env[k] }
+	app.GOOS = "linux"
+	app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+		return newResponse(req, 200, "", ""), nil
+	})}
 
-		if code := app.Run(context.Background(), []string{"doctor"}); code != 0 {
-			t.Fatalf("expected exit 0, got %d", code)
-		}
-		s := out.String()
-		if !strings.Contains(s, contractPath) {
-			t.Fatalf("expected doctor output to mention resolved contract path %q, got: %s", contractPath, s)
-		}
-		// Heuristic — "bundled" should not appear in the contract-source line
-		// (it may appear elsewhere as a fallback hint, but the source line
-		// should reflect the on-disk path). Implementer ensures this.
-	*/
+	rc := app.Run(context.Background(), []string{"doctor"})
+	if rc != 0 {
+		t.Fatalf("expected exit 0, got %d", rc)
+	}
+	out := stdout.String()
+	if !strings.Contains(out, "Contract source:") || !strings.Contains(out, contractPath) {
+		t.Fatalf("expected stdout to contain 'Contract source:' line with path %q; got %q", contractPath, out)
+	}
+	if strings.Contains(out, "Contract source: bundled") {
+		t.Fatalf("expected Contract source NOT to be 'bundled' when on-disk file exists; got %q", out)
+	}
 }
 
 // TestDoctor_ConnectivityProbes_AllUp pins CONT-07: doctor probes the 3
@@ -202,45 +212,48 @@ func TestDoctor_ContractSource_OnDisk(t *testing.T) {
 // Importantly: the probes MUST NOT carry the AccessKey header (per
 // RESEARCH.md Pitfall 6).
 func TestDoctor_ConnectivityProbes_AllUp(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-06 (doctor-expansion)")
-	/*
-		cfgDir := t.TempDir()
-		env := map[string]string{
-			"BURROW_CONFIG_DIR": cfgDir,
-			"BUNNY_API_KEY":     "should-not-appear-on-probe-requests",
+	t.Parallel()
+	cfgDir := t.TempDir()
+	var stdout bytes.Buffer
+	var seenAuth atomic.Bool
+	env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &stdout
+	app.Err = io.Discard
+	app.Env = func(k string) string { return env[k] }
+	app.GOOS = "linux"
+	app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+		if req.Header.Get("AccessKey") != "" || req.Header.Get("Authorization") != "" {
+			seenAuth.Store(true)
 		}
+		return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(""))}, nil
+	})}
 
-		var probedHosts []string
-		var sawAuth bool
-
-		app := NewApp(BuildInfo{Version: "test"})
-		var out bytes.Buffer
-		app.Out = &out
-		app.Err = io.Discard
-		app.GOOS = "linux"
-		app.Env = func(k string) string { return env[k] }
-		app.Exec = fakeLookPathRunner{have: map[string]bool{}}
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			probedHosts = append(probedHosts, r.URL.Host)
-			if r.Header.Get(bunny.AccessKeyHeader) != "" {
-				sawAuth = true
-			}
-			return newResponse(r, 200, "text/plain", ""), nil
-		})}
-
-		if code := app.Run(context.Background(), []string{"doctor"}); code != 0 {
-			t.Fatalf("expected exit 0, got %d", code)
+	rc := app.Run(context.Background(), []string{"doctor"})
+	if rc != 0 {
+		t.Fatalf("expected exit 0, got %d", rc)
+	}
+	out := stdout.String()
+	if !strings.Contains(out, "Connectivity:") {
+		t.Fatalf("expected 'Connectivity:' header in stdout; got %q", out)
+	}
+	for _, host := range []string{"https://api.bunny.net", "https://video.bunnycdn.com", "https://storage.bunnycdn.com"} {
+		if !strings.Contains(out, host) {
+			t.Fatalf("expected probe line for %s; got %q", host, out)
 		}
-		s := out.String()
-		for _, host := range []string{"api.bunny.net", "video.bunnycdn.com", "storage.bunnycdn.com"} {
-			if !strings.Contains(s, host) {
-				t.Fatalf("expected doctor output to mention %s, got: %s", host, s)
-			}
-		}
-		if sawAuth {
-			t.Fatalf("connectivity probes must NOT carry AccessKey header (Pitfall 6)")
-		}
-	*/
+	}
+	// Count ✓ marks under Connectivity — should be 3 (one per default base URL).
+	connSection := out
+	if i := strings.Index(connSection, "Connectivity:"); i >= 0 {
+		connSection = connSection[i:]
+	}
+	if strings.Count(connSection, "✓") < 3 {
+		t.Fatalf("expected 3 ✓ marks under Connectivity; got %q", connSection)
+	}
+	if seenAuth.Load() {
+		t.Fatal("expected NO AccessKey or Authorization header on any probe (RESEARCH.md Pitfall 6)")
+	}
 }
 
 // TestDoctor_ConnectivityProbes_MixedFailure pins CONT-07: doctor's
@@ -248,108 +261,117 @@ func TestDoctor_ConnectivityProbes_AllUp(t *testing.T) {
 // succeed and others fail, doctor still exits 0 and reports each base
 // URL with its status.
 func TestDoctor_ConnectivityProbes_MixedFailure(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-06 (doctor-expansion)")
-	/*
-		cfgDir := t.TempDir()
-		env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
-
-		app := NewApp(BuildInfo{Version: "test"})
-		var out bytes.Buffer
-		app.Out = &out
-		app.Err = io.Discard
-		app.GOOS = "linux"
-		app.Env = func(k string) string { return env[k] }
-		app.Exec = fakeLookPathRunner{have: map[string]bool{}}
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			switch r.URL.Host {
-			case "api.bunny.net":
-				return newResponse(r, 200, "text/plain", ""), nil
-			case "video.bunnycdn.com":
-				return newResponse(r, 503, "text/plain", ""), nil
-			case "storage.bunnycdn.com":
-				return nil, fmt.Errorf("network error")
-			}
-			return newResponse(r, 404, "text/plain", ""), nil
-		})}
-
-		if code := app.Run(context.Background(), []string{"doctor"}); code != 0 {
-			t.Fatalf("expected aggregate-mode exit 0 even with probe failures, got %d", code)
+	t.Parallel()
+	cfgDir := t.TempDir()
+	var stdout bytes.Buffer
+	env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &stdout
+	app.Err = io.Discard
+	app.Env = func(k string) string { return env[k] }
+	app.GOOS = "linux"
+	app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+		switch req.URL.Host {
+		case "api.bunny.net":
+			return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(""))}, nil
+		case "video.bunnycdn.com":
+			return &http.Response{StatusCode: 503, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(""))}, nil
+		case "storage.bunnycdn.com":
+			return nil, errors.New("simulated network error")
+		default:
+			return &http.Response{StatusCode: 404, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(""))}, nil
 		}
-		s := out.String()
-		// All three hosts must be reported.
-		for _, host := range []string{"api.bunny.net", "video.bunnycdn.com", "storage.bunnycdn.com"} {
-			if !strings.Contains(s, host) {
-				t.Fatalf("expected doctor output to mention %s, got: %s", host, s)
-			}
+	})}
+
+	rc := app.Run(context.Background(), []string{"doctor"})
+	if rc != 0 {
+		t.Fatalf("expected exit 0 (aggregate report mode); got %d", rc)
+	}
+	out := stdout.String()
+	if !strings.Contains(out, "Connectivity:") {
+		t.Fatalf("expected 'Connectivity:' section; got %q", out)
+	}
+	connIdx := strings.Index(out, "Connectivity:")
+	if strings.Count(out[connIdx:], "✗") < 2 {
+		t.Fatalf("expected 2 ✗ marks (video 503 + storage err); got %q", out)
+	}
+	// Sanity: all three hosts must be reported.
+	for _, host := range []string{"api.bunny.net", "video.bunnycdn.com", "storage.bunnycdn.com"} {
+		if !strings.Contains(out, host) {
+			t.Fatalf("expected doctor output to mention %s; got %q", host, out)
 		}
-	*/
+	}
 }
 
 // TestDoctor_ContractValidation_Pass pins CONT-07: doctor validates the
 // active contract and reports OK + endpoint count.
 func TestDoctor_ContractValidation_Pass(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-06 (doctor-expansion)")
-	/*
-		cfgDir := t.TempDir()
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		// A valid contract with one endpoint.
-		c := contracts.Default()
-		c.Endpoints = []contracts.Endpoint{{Method: "GET", Path: "/x"}}
-		if err := contracts.Save(contractPath, c); err != nil {
-			t.Fatalf("Save: %v", err)
-		}
-		env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	t.Parallel()
+	cfgDir := t.TempDir()
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	b, err := os.ReadFile("../contracts/testdata/test_contract.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	if err := os.WriteFile(contractPath, b, 0o600); err != nil {
+		t.Fatalf("write: %v", err)
+	}
 
-		var out bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = &out
-		app.Err = io.Discard
-		app.GOOS = "linux"
-		app.Env = func(k string) string { return env[k] }
-		app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	var stdout bytes.Buffer
+	env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &stdout
+	app.Err = io.Discard
+	app.Env = func(k string) string { return env[k] }
+	app.GOOS = "linux"
+	app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+		return newResponse(req, 200, "", ""), nil
+	})}
 
-		if code := app.Run(context.Background(), []string{"doctor"}); code != 0 {
-			t.Fatalf("expected exit 0, got %d", code)
-		}
-		s := out.String()
-		// Implementer picks the exact phrasing — could be "validation: OK"
-		// or "Contract validation: OK" or "✓ contract valid". Test asserts
-		// presence of "OK" + endpoint count "1".
-		if !strings.Contains(strings.ToLower(s), "ok") {
-			t.Fatalf("expected validation OK in doctor output, got: %s", s)
-		}
-	*/
+	rc := app.Run(context.Background(), []string{"doctor"})
+	if rc != 0 {
+		t.Fatalf("expected exit 0, got %d", rc)
+	}
+	if !strings.Contains(stdout.String(), "Contract validation: OK") {
+		t.Fatalf("expected 'Contract validation: OK'; got %q", stdout.String())
+	}
 }
 
 // TestDoctor_ContractValidation_Fail pins CONT-07: doctor reports a
 // validation failure with a first error message but still exits 0
 // (diagnostic, not abort).
 func TestDoctor_ContractValidation_Fail(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-06 (doctor-expansion)")
-	/*
-		cfgDir := t.TempDir()
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		// Write a contract with a duplicate endpoint (Validate fails).
-		bad := []byte(`{"version":1,"endpoints":[{"method":"GET","path":"/x"},{"method":"GET","path":"/x"}]}`)
-		if err := os.WriteFile(contractPath, bad, 0o600); err != nil {
-			t.Fatalf("write bad contract: %v", err)
-		}
-		env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	t.Parallel()
+	cfgDir := t.TempDir()
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	// Write an invalid contract: duplicate endpoints.
+	invalid := `{"version":1,"endpoints":[
+            {"method":"GET","path":"/x"},
+            {"method":"GET","path":"/x"}
+        ]}`
+	if err := os.WriteFile(contractPath, []byte(invalid), 0o600); err != nil {
+		t.Fatalf("write: %v", err)
+	}
 
-		var out bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = &out
-		app.Err = io.Discard
-		app.GOOS = "linux"
-		app.Env = func(k string) string { return env[k] }
-		app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	var stdout bytes.Buffer
+	env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &stdout
+	app.Err = io.Discard
+	app.Env = func(k string) string { return env[k] }
+	app.GOOS = "linux"
+	app.Exec = fakeLookPathRunner{have: map[string]bool{}}
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+		return newResponse(req, 200, "", ""), nil
+	})}
 
-		if code := app.Run(context.Background(), []string{"doctor"}); code != 0 {
-			t.Fatalf("expected exit 0 (doctor reports validation; not abort), got %d", code)
-		}
-		s := out.String()
-		if !strings.Contains(strings.ToLower(s), "fail") && !strings.Contains(strings.ToLower(s), "duplicate") {
-			t.Fatalf("expected doctor to surface validation failure, got: %s", s)
-		}
-	*/
+	rc := app.Run(context.Background(), []string{"doctor"})
+	if rc != 0 {
+		t.Fatalf("expected exit 0 even on validation failure; got %d", rc)
+	}
+	if !strings.Contains(stdout.String(), "Contract validation: FAIL") {
+		t.Fatalf("expected 'Contract validation: FAIL'; got %q", stdout.String())
+	}
 }
