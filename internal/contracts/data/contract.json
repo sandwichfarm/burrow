@@ -1,7 +1,1844 @@
 {
   "version": 1,
+  "updated_at": "2026-05-04T10:15:02.213193285Z",
+  "sources": [
+    {
+      "url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "fetched_at": "2026-05-04T10:15:02.20007128Z",
+      "sha256": "30efa45cf436610d98cb79a781c6a8502904462fc290320db6f91812a18f3d0b"
+    },
+    {
+      "url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "fetched_at": "2026-05-04T10:15:02.203353205Z",
+      "sha256": "79e6640112c57e1e934af632b837b7c7f2c6818e369159bbb4cec7f89447105b"
+    },
+    {
+      "url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "fetched_at": "2026-05-04T10:15:02.20741312Z",
+      "sha256": "30ba69f85a975880485adc6d0c5294453130759de402322ea8a66f3facd2493b"
+    },
+    {
+      "url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "fetched_at": "2026-05-04T10:15:02.210463754Z",
+      "sha256": "adc160eb664b9166c93754749ff0f9bf88114f791a5387731c8223dc9d13fdc4"
+    },
+    {
+      "url": "https://docs.bunny.net/api-reference/storage/openapi.json",
+      "fetched_at": "2026-05-04T10:15:02.213193285Z",
+      "sha256": "9c494338046eb6538e41d12d48be3f254c557bc8349de4fa6d0b44742ec8a9e0"
+    }
+  ],
   "endpoints": [
-    {"method": "GET", "path": "/pullzone", "base_url": "https://api.bunny.net", "key_scope": "account", "description": "STUB — replace via maintainer regen pipeline in 02-01"},
-    {"method": "GET", "path": "/{storageZoneName}/{path}/{fileName}", "base_url": "https://storage.bunnycdn.com", "key_scope": "storage", "description": "STUB — replace via maintainer regen pipeline in 02-01"}
+    {
+      "id": "DeleteEdgeScriptEndpoint_Delete",
+      "method": "DELETE",
+      "path": "/compute/script/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Delete Edge Script",
+      "key_scope": "account"
+    },
+    {
+      "id": "DeleteEdgeScriptSecretEndpoint_DeleteSecret",
+      "method": "DELETE",
+      "path": "/compute/script/{id}/secrets/{secretId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Delete Secret",
+      "key_scope": "account"
+    },
+    {
+      "id": "DeleteEdgeScriptVariableEndpoint_DeleteVariable",
+      "method": "DELETE",
+      "path": "/compute/script/{id}/variables/{variableId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Delete Variable",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_Delete",
+      "method": "DELETE",
+      "path": "/dnszone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete DNS Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "ManageDnsZoneDnsSecEndpoint_DisableDnsSecDnsZone",
+      "method": "DELETE",
+      "path": "/dnszone/{id}/dnssec",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Disable DNSSEC on a DNS Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_DeleteRecord",
+      "method": "DELETE",
+      "path": "/dnszone/{zoneId}/records/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete DNS Record",
+      "key_scope": "account"
+    },
+    {
+      "id": "Collection_DeleteCollection",
+      "method": "DELETE",
+      "path": "/library/{libraryId}/collections/{collectionId}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Delete Collection",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_DeleteVideo",
+      "method": "DELETE",
+      "path": "/library/{libraryId}/videos/{videoId}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Delete Video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_DeleteCaption",
+      "method": "DELETE",
+      "path": "/library/{libraryId}/videos/{videoId}/captions/{srclang}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Delete Caption",
+      "key_scope": "stream"
+    },
+    {
+      "id": "PullZonePublic_Delete",
+      "method": "DELETE",
+      "path": "/pullzone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete Pull Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_RemoveCertificate",
+      "method": "DELETE",
+      "path": "/pullzone/{id}/removeCertificate",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Remove Certificate",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_RemoveHostname",
+      "method": "DELETE",
+      "path": "/pullzone/{id}/removeHostname",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Remove Custom Hostname",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_DeleteEdgeRule",
+      "method": "DELETE",
+      "path": "/pullzone/{pullZoneId}/edgerules/{edgeRuleId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete Edge Rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "Delete Rate Limit",
+      "method": "DELETE",
+      "path": "/shield/rate-limit/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Delete a Rate Limit on your Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Delete Custom Access List",
+      "method": "DELETE",
+      "path": "/shield/shield-zone/{shieldZoneId}/access-lists/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Delete the specified Custom Access List associated with a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Delete Custom Response Page",
+      "method": "DELETE",
+      "path": "/shield/shield-zone/{shieldZoneId}/custom-page/{pageType}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Delete a custom HTML response page for a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Delete Custom WAF Rule",
+      "method": "DELETE",
+      "path": "/shield/waf/custom-rule/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Delete a custom WAF rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "StorageZonePublic_Delete",
+      "method": "DELETE",
+      "path": "/storagezone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete Storage Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "DeleteVideoLibraryEndpoint_DeleteVideoLibrary",
+      "method": "DELETE",
+      "path": "/videolibrary/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete Video Library",
+      "key_scope": "account"
+    },
+    {
+      "id": "DeleteLiveThumbnailEndpoint_DeleteThumbnail",
+      "method": "DELETE",
+      "path": "/videolibrary/{id}/live/thumbnail",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete Live Thumbnail",
+      "key_scope": "account"
+    },
+    {
+      "id": "DeleteLiveWatermarkEndpoint_DeleteWatermark",
+      "method": "DELETE",
+      "path": "/videolibrary/{id}/live/watermark",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete Live Watermark",
+      "key_scope": "account"
+    },
+    {
+      "id": "DeleteWatermarkEndpoint_DeleteWatermark",
+      "method": "DELETE",
+      "path": "/videolibrary/{id}/watermark",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Delete Watermark",
+      "key_scope": "account"
+    },
+    {
+      "method": "DELETE",
+      "path": "/{storageZoneName}/{path}/{fileName}",
+      "base_url": "https://storage.bunnycdn.com/",
+      "docs_url": "https://docs.bunny.net/api-reference/storage/openapi.json",
+      "description": "Delete File",
+      "key_scope": "storage"
+    },
+    {
+      "id": "OEmbed_GetOEmbed",
+      "method": "GET",
+      "path": "/OEmbed",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "key_scope": "stream"
+    },
+    {
+      "id": "ApiKeyPublic_GetApiKeysByAccountEndpoint",
+      "method": "GET",
+      "path": "/apikey",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "List API Keys",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetBillingDetailsEndpoint_GetBillingDetails",
+      "method": "GET",
+      "path": "/billing",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Billing Details",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetAffiliateDetailsEndpoint_AffiliateDetails",
+      "method": "GET",
+      "path": "/billing/affiliate",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get affiliate details",
+      "key_scope": "account"
+    },
+    {
+      "id": "DownloadPaymentRequestInvoicePdfEndpoint_DownloadPaymentRequestInvoicePdf",
+      "method": "GET",
+      "path": "/billing/payment-request-invoice/{id}/pdf",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Download Payment Request Invoice PDF",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetPaymentRequestsEndpoint_GetPaymentRequests",
+      "method": "GET",
+      "path": "/billing/payment-requests",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Pending Payment Requests",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetBillingSummaryEndpoint_GetSummaryEndpoint",
+      "method": "GET",
+      "path": "/billing/summary",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Billing Summary",
+      "key_scope": "account"
+    },
+    {
+      "id": "BillingSummaryPublic_GetBillingSummaryPdf",
+      "method": "GET",
+      "path": "/billing/summary/{billingRecordId}/pdf",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Billing Summary Document",
+      "key_scope": "account"
+    },
+    {
+      "id": "ListEdgeScriptsEndpoint_ListEdgeScriptsByAccount",
+      "method": "GET",
+      "path": "/compute/script",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "List Edge Scripts",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetEdgeScriptByIdEndpoint_GetEdgeScriptById",
+      "method": "GET",
+      "path": "/compute/script/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Get Edge Script",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetEdgeScriptCodeEndpoint_GetCode",
+      "method": "GET",
+      "path": "/compute/script/{id}/code",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Get Code",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetEdgeScriptReleaseEndpoint_GetReleases",
+      "method": "GET",
+      "path": "/compute/script/{id}/releases",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Get Releases",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetEdgeScriptActiveReleaseEndpoint_GetCurrentlyActiveReleaseEndpoint",
+      "method": "GET",
+      "path": "/compute/script/{id}/releases/active",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Get Active Release",
+      "key_scope": "account"
+    },
+    {
+      "id": "ListEdgeScriptSecretsEndpoint_ListEdgeScriptSecrets",
+      "method": "GET",
+      "path": "/compute/script/{id}/secrets",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "List Secrets",
+      "key_scope": "account"
+    },
+    {
+      "id": "EdgeScriptStatisticsEndpoint_GetEdgeScriptStatisticsEndpoint",
+      "method": "GET",
+      "path": "/compute/script/{id}/statistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Get Edge Script Statistics",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetEdgeScriptVariableEndpoint_GetVariable",
+      "method": "GET",
+      "path": "/compute/script/{id}/variables/{variableId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Get Variable",
+      "key_scope": "account"
+    },
+    {
+      "id": "CountriesPublic_GetCountryList",
+      "method": "GET",
+      "path": "/country",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Country List",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_Index",
+      "method": "GET",
+      "path": "/dnszone",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "List DNS Zones",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_Index2",
+      "method": "GET",
+      "path": "/dnszone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get DNS Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_Export",
+      "method": "GET",
+      "path": "/dnszone/{id}/export",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetDnsZoneStatisticsEndpoint_Statistics",
+      "method": "GET",
+      "path": "/dnszone/{id}/statistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get DNS Query Statistics",
+      "key_scope": "account"
+    },
+    {
+      "id": "TriggerDnsZoneRecordScanEndpoint_GetLatestScan",
+      "method": "GET",
+      "path": "/dnszone/{zoneId}/records/scan",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get the latest DNS record scan result for a DNS Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Collection_List",
+      "method": "GET",
+      "path": "/library/{libraryId}/collections",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Get Collection List",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Collection_GetCollection",
+      "method": "GET",
+      "path": "/library/{libraryId}/collections/{collectionId}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Get Collection",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_GetVideoStatistics",
+      "method": "GET",
+      "path": "/library/{libraryId}/statistics",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Get Video Statistics",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_List",
+      "method": "GET",
+      "path": "/library/{libraryId}/videos",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "List Videos",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_GetVideo",
+      "method": "GET",
+      "path": "/library/{libraryId}/videos/{videoId}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Get Video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_GetVideoHeatmap",
+      "method": "GET",
+      "path": "/library/{libraryId}/videos/{videoId}/heatmap",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Get Video Heatmap",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_GetVideoPlayData",
+      "method": "GET",
+      "path": "/library/{libraryId}/videos/{videoId}/play",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Get Video play data",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_GetVideoHeatmapData",
+      "method": "GET",
+      "path": "/library/{libraryId}/videos/{videoId}/play/heatmap",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Get Video heatmap data",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_GetVideoResolutions",
+      "method": "GET",
+      "path": "/library/{libraryId}/videos/{videoId}/resolutions",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Video resolutions info",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_GetVideoStorageSize",
+      "method": "GET",
+      "path": "/library/{libraryId}/videos/{videoId}/storage",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Get video storage size info",
+      "key_scope": "stream"
+    },
+    {
+      "id": "PullZonePublic_IndexAll",
+      "method": "GET",
+      "path": "/pullzone",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "List Pull Zones",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_LoadFreeCertificate",
+      "method": "GET",
+      "path": "/pullzone/loadFreeCertificate",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Load Free Certificate",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_Index",
+      "method": "GET",
+      "path": "/pullzone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Pull Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_OptimizerStatistics",
+      "method": "GET",
+      "path": "/pullzone/{pullZoneId}/optimizer/statistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Optimizer Statistics",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_OriginShieldConcurrencyStatistics",
+      "method": "GET",
+      "path": "/pullzone/{pullZoneId}/originshield/queuestatistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Origin Shield Queue Statistics",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_SafeHopStatistics",
+      "method": "GET",
+      "path": "/pullzone/{pullZoneId}/safehop/statistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get SafeHop Statistics",
+      "key_scope": "account"
+    },
+    {
+      "id": "RegionPublic_Index",
+      "method": "GET",
+      "path": "/region",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Region list",
+      "key_scope": "account"
+    },
+    {
+      "id": "SearchPublic_GlobalSearchEndpoint",
+      "method": "GET",
+      "path": "/search",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Global Search",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get DDoS Enums",
+      "method": "GET",
+      "path": "/shield/ddos/enums",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "List of all DDoS Enum Mappings",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Event Logs",
+      "method": "GET",
+      "path": "/shield/event-logs/{shieldZoneId}/{date}/{continuationToken}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get Event Logs for Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone Metrics Overview",
+      "method": "GET",
+      "path": "/shield/metrics/overview/{shieldZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get an overview of metrics for the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone Detailed Metrics Overview",
+      "method": "GET",
+      "path": "/shield/metrics/overview/{shieldZoneId}/detailed",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get a detailed metrics overview for the specified Shield Zone within the selected time range and resolution",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Rate Limit Metrics",
+      "method": "GET",
+      "path": "/shield/metrics/rate-limit/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get detailed metrics for the specified Rate Limit",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone Rate Limit Metrics",
+      "method": "GET",
+      "path": "/shield/metrics/rate-limits/{shieldZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get aggregated rate limit metrics for the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone API Guardian Metrics",
+      "method": "GET",
+      "path": "/shield/metrics/shield-zone/{shieldZoneId}/api-guardian",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get API Guardian metrics for the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get API Guardian Endpoint Metrics",
+      "method": "GET",
+      "path": "/shield/metrics/shield-zone/{shieldZoneId}/api-guardian/endpoint/{endpointId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get metrics for a specific API Guardian endpoint within the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone Bot Detection Metrics",
+      "method": "GET",
+      "path": "/shield/metrics/shield-zone/{shieldZoneId}/bot-detection",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get bot detection metrics for the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone Upload Scanning Metrics",
+      "method": "GET",
+      "path": "/shield/metrics/shield-zone/{shieldZoneId}/upload-scanning",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get upload scanning metrics for the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get WAF Rule Metrics",
+      "method": "GET",
+      "path": "/shield/metrics/shield-zone/{shieldZoneId}/waf-rule/{ruleId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get metrics for a specific WAF Rule within the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Promotion State",
+      "method": "GET",
+      "path": "/shield/promo/state",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get the current Promotion State for your Account",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Rate Limit",
+      "method": "GET",
+      "path": "/shield/rate-limit/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get Individual Rate Limit for your Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Rate Limits",
+      "method": "GET",
+      "path": "/shield/rate-limits/{shieldZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get Rate Limits for your Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone Configuration by Pull Zone",
+      "method": "GET",
+      "path": "/shield/shield-zone/get-by-pullzone/{pullZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get Singular Shield Zone Configuration for PullZone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone Configuration",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get Singular Shield Zone Configuration",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Access Lists",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}/access-lists",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get all Access Lists available for a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Access List Enums",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}/access-lists/enums",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get all Access Lists API enumeration types and their values",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Custom Access List",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}/access-lists/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get the specified Custom Access List associated with a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get API Guardian",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}/api-guardian",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get the API Guardian configuration and endpoints.",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get API Guardian Enums",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}/api-guardian/enums",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get all API Guardian enumeration types and their values",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Current Bot Detection",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}/bot-detection",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Your current Bot Detection configuration",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Custom Response Page",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}/custom-page/{pageType}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get a custom HTML response page for a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Upload Scanning",
+      "method": "GET",
+      "path": "/shield/shield-zone/{shieldZoneId}/upload-scanning",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get your Current Upload Scanning Configuration",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zone Configurations",
+      "method": "GET",
+      "path": "/shield/shield-zones",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get all of your Shield Zone Configurations",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Shield Zones Pull Zone Mapping",
+      "method": "GET",
+      "path": "/shield/shield-zones/pullzone-mapping",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Get Active Shield Zones for Pullzone Mapping",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Custom WAF Rule",
+      "method": "GET",
+      "path": "/shield/waf/custom-rule/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Retrieve a specific custom WAF rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Custom WAF Rules",
+      "method": "GET",
+      "path": "/shield/waf/custom-rules/{shieldZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Retrieve custom WAF rules configured for the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get WAF Engine Configuration",
+      "method": "GET",
+      "path": "/shield/waf/engine-config",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Retrieve the default WAF engine configuration",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get WAF Enum Mappings",
+      "method": "GET",
+      "path": "/shield/waf/enums",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Retrieve all available WAF enum mappings",
+      "key_scope": "account"
+    },
+    {
+      "id": "List WAF Profiles",
+      "method": "GET",
+      "path": "/shield/waf/profiles",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Retrieve all available WAF profiles",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get WAF Rules by Plan",
+      "method": "GET",
+      "path": "/shield/waf/rules/plan-segmentation",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Retrieve WAF rules segmented by subscription plan",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Triggered Rule AI Recommendation",
+      "method": "GET",
+      "path": "/shield/waf/rules/review-triggered/ai-recommendation/{shieldZoneId}/{ruleId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Retrieve an AI recommendation for a triggered WAF rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get Triggered WAF Rules",
+      "method": "GET",
+      "path": "/shield/waf/rules/review-triggered/{shieldZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Review all triggered WAF rules for the specified Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Get WAF Rules",
+      "method": "GET",
+      "path": "/shield/waf/rules/{shieldZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Retrieve all available WAF rules for a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "StatisticsPublic_GetStatistics",
+      "method": "GET",
+      "path": "/statistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Statistics",
+      "key_scope": "account"
+    },
+    {
+      "id": "StorageZonePublic_IndexAll",
+      "method": "GET",
+      "path": "/storagezone",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "List Storage Zones",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetStoragezoneRegionsEndpoint_GetStorageZoneRegions",
+      "method": "GET",
+      "path": "/storagezone/regions",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Storage Zone Regions",
+      "key_scope": "account"
+    },
+    {
+      "id": "StorageZonePublic_Index",
+      "method": "GET",
+      "path": "/storagezone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Storage Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetStoragezoneStatisticsEndpoint_StorageZoneStatistics",
+      "method": "GET",
+      "path": "/storagezone/{id}/statistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Storage Zone Statistics",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetUserAuditLogEndpoint_GetUserAuditLog",
+      "method": "GET",
+      "path": "/user/audit/{date}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "key_scope": "account"
+    },
+    {
+      "id": "ListVideoLibrariesEndpoint_ListVideoLibraries",
+      "method": "GET",
+      "path": "/videolibrary",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "List Video Libraries",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetVideoLibraryLanguagesEndpoint_GetVideoLibraryLanguages",
+      "method": "GET",
+      "path": "/videolibrary/languages",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Languages",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetVideoLibraryEndpoint_GetVideoLibrary",
+      "method": "GET",
+      "path": "/videolibrary/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Video Library",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetDrmStatisticsEndpoint_Statistics",
+      "method": "GET",
+      "path": "/videolibrary/{id}/drm/statistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Video Library DRM Statistics",
+      "key_scope": "account"
+    },
+    {
+      "id": "GetTranscribingStatisticsEndpoint_Statistics",
+      "method": "GET",
+      "path": "/videolibrary/{id}/transcribing/statistics",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Get Video Library Transcribing Statistics",
+      "key_scope": "account"
+    },
+    {
+      "method": "GET",
+      "path": "/{storageZoneName}/{path}/",
+      "base_url": "https://storage.bunnycdn.com/",
+      "docs_url": "https://docs.bunny.net/api-reference/storage/openapi.json",
+      "description": "List Files",
+      "key_scope": "storage"
+    },
+    {
+      "method": "GET",
+      "path": "/{storageZoneName}/{path}/{fileName}",
+      "base_url": "https://storage.bunnycdn.com/",
+      "docs_url": "https://docs.bunny.net/api-reference/storage/openapi.json",
+      "description": "Download File",
+      "key_scope": "storage"
+    },
+    {
+      "id": "Update Rate Limit",
+      "method": "PATCH",
+      "path": "/shield/rate-limit/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update a Rate Limit configuration on your Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update Shield Zone",
+      "method": "PATCH",
+      "path": "/shield/shield-zone",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update your Shield Zone configuration",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update Access List Configuration",
+      "method": "PATCH",
+      "path": "/shield/shield-zone/{shieldZoneId}/access-lists/configurations/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update Access List Configuration for a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update Custom Access List",
+      "method": "PATCH",
+      "path": "/shield/shield-zone/{shieldZoneId}/access-lists/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update the specified Custom Access List associated with a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update API Guardian Configuration",
+      "method": "PATCH",
+      "path": "/shield/shield-zone/{shieldZoneId}/api-guardian",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update the API Guardian configuration (enabled, execution mode, body limit action)",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update API Guardian Endpoint",
+      "method": "PATCH",
+      "path": "/shield/shield-zone/{shieldZoneId}/api-guardian/endpoint/{endpointId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update your API Guardian Endpoint configuration",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update OpenAPI Specification",
+      "method": "PATCH",
+      "path": "/shield/shield-zone/{shieldZoneId}/api-guardian/spec",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update your OpenAPI specification",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update Bot Detection",
+      "method": "PATCH",
+      "path": "/shield/shield-zone/{shieldZoneId}/bot-detection",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update your current Bot Detection configuration",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update Upload Scanning",
+      "method": "PATCH",
+      "path": "/shield/shield-zone/{shieldZoneId}/upload-scanning",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update your Upload Scanning Configuration",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update Custom WAF Rule",
+      "method": "PATCH",
+      "path": "/shield/waf/custom-rule/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update an existing custom WAF rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "CreateEdgeScriptEndpoint_AddScript",
+      "method": "POST",
+      "path": "/compute/script",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Add Edge Script",
+      "key_scope": "account"
+    },
+    {
+      "id": "UpdateEdgeScriptEndpoint_Update",
+      "method": "POST",
+      "path": "/compute/script/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Update Edge Script",
+      "key_scope": "account"
+    },
+    {
+      "id": "UploadEdgeScriptCodeEndpoint_SetCode",
+      "method": "POST",
+      "path": "/compute/script/{id}/code",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Set Code",
+      "key_scope": "account"
+    },
+    {
+      "id": "RotateEdgeScriptDeploymentKeyEndpoint_RotateEdgeScriptDeploymentKey",
+      "method": "POST",
+      "path": "/compute/script/{id}/deploymentKey/rotate",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Rotate Deployment Key",
+      "key_scope": "account"
+    },
+    {
+      "id": "PublishEdgeScriptReleaseEndpoint_Publish",
+      "method": "POST",
+      "path": "/compute/script/{id}/publish",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Publish Release",
+      "key_scope": "account"
+    },
+    {
+      "id": "PublishEdgeScriptReleaseEndpoint_Publish2",
+      "method": "POST",
+      "path": "/compute/script/{id}/publish/{uuid}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Publish Release",
+      "key_scope": "account"
+    },
+    {
+      "id": "AddEdgeScriptSecretEndpoint_AddEdgeScriptSecret",
+      "method": "POST",
+      "path": "/compute/script/{id}/secrets",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Add Secret",
+      "key_scope": "account"
+    },
+    {
+      "id": "UpdateEdgeScriptSecretEndpoint_UpdateEdgeScriptSecret",
+      "method": "POST",
+      "path": "/compute/script/{id}/secrets/{secretId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Update Secret",
+      "key_scope": "account"
+    },
+    {
+      "id": "AddEdgeScriptVariableEndpoint_AddEdgeScriptVariable",
+      "method": "POST",
+      "path": "/compute/script/{id}/variables/add",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Add Variable",
+      "key_scope": "account"
+    },
+    {
+      "id": "UpdateEdgeScriptVariableEndpoint_UpdateVariable",
+      "method": "POST",
+      "path": "/compute/script/{id}/variables/{variableId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Update Variable",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_Add",
+      "method": "POST",
+      "path": "/dnszone",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add DNS Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_CheckAvailability",
+      "method": "POST",
+      "path": "/dnszone/checkavailability",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Check the DNS zone availability",
+      "key_scope": "account"
+    },
+    {
+      "id": "TriggerDnsZoneRecordScanEndpoint_TriggerScan",
+      "method": "POST",
+      "path": "/dnszone/records/scan",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Trigger a background scan for pre-existing DNS records. Can use ZoneId for existing zones or Domain for pre-zone creation scenarios.",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_Update",
+      "method": "POST",
+      "path": "/dnszone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Update DNS Zones",
+      "key_scope": "account"
+    },
+    {
+      "id": "ManageDnsZoneDnsSecEndpoint_EnableDnsSecDnsZone",
+      "method": "POST",
+      "path": "/dnszone/{id}/dnssec",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Enable DNSSEC on a DNS Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_IssueWildcardCertificate",
+      "method": "POST",
+      "path": "/dnszone/{zoneId}/certificate/issue",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Issue new wildcard certificate",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_Import",
+      "method": "POST",
+      "path": "/dnszone/{zoneId}/import",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Import DNS Records",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_UpdateRecord",
+      "method": "POST",
+      "path": "/dnszone/{zoneId}/records/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Update DNS Record",
+      "key_scope": "account"
+    },
+    {
+      "id": "Collection_CreateCollection",
+      "method": "POST",
+      "path": "/library/{libraryId}/collections",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Create Collection",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Collection_UpdateCollection",
+      "method": "POST",
+      "path": "/library/{libraryId}/collections/{collectionId}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Update Collection",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_CreateVideo",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Create Video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_FetchNewVideo",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/fetch",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Fetch Video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_UpdateVideo",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/{videoId}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Update Video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_AddCaption",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/{videoId}/captions/{srclang}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Add Caption",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_ReencodeVideo",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/{videoId}/reencode",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Reencode Video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_Repackage",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/{videoId}/repackage",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Repackage Video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_DeleteResolutions",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/{videoId}/resolutions/cleanup",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Cleanup unconfigured resolutions",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_SmartGenerate",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/{videoId}/smart",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Trigger Smart actions",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_SetThumbnail",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/{videoId}/thumbnail",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Set Thumbnail",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_TranscribeVideo",
+      "method": "POST",
+      "path": "/library/{libraryId}/videos/{videoId}/transcribe",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Transcribe video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "PullZonePublic_Add",
+      "method": "POST",
+      "path": "/pullzone",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Pull Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_CheckAvailability",
+      "method": "POST",
+      "path": "/pullzone/checkavailability",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Check the pull zone availability",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_CompleteExternalDnsCertificate",
+      "method": "POST",
+      "path": "/pullzone/completeExternalDnsCertificate",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Complete External DNS Certificate",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_RequestExternalDnsCertificate",
+      "method": "POST",
+      "path": "/pullzone/requestExternalDnsCertificate",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Request External DNS Certificate",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_UpdatePullZone",
+      "method": "POST",
+      "path": "/pullzone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Update Pull Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_AddAllowedReferrer",
+      "method": "POST",
+      "path": "/pullzone/{id}/addAllowedReferrer",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Allowed Referer",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_AddBlockedIp",
+      "method": "POST",
+      "path": "/pullzone/{id}/addBlockedIp",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Blocked IP",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_AddBlockedReferrer",
+      "method": "POST",
+      "path": "/pullzone/{id}/addBlockedReferrer",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Blocked Referer",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_AddCertificate",
+      "method": "POST",
+      "path": "/pullzone/{id}/addCertificate",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Custom Certificate",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_AddHostname",
+      "method": "POST",
+      "path": "/pullzone/{id}/addHostname",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Custom Hostname",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_PurgeCachePostByTag",
+      "method": "POST",
+      "path": "/pullzone/{id}/purgeCache",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Purge Cache",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_RemoveAllowedReferrer",
+      "method": "POST",
+      "path": "/pullzone/{id}/removeAllowedReferrer",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Remove Allowed Referer",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_RemoveBlockedIp",
+      "method": "POST",
+      "path": "/pullzone/{id}/removeBlockedIp",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Remove Blocked IP",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_RemoveBlockedReferrer",
+      "method": "POST",
+      "path": "/pullzone/{id}/removeBlockedReferrer",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Remove Blocked Referer",
+      "key_scope": "account"
+    },
+    {
+      "id": "ResetSecurityKeyEndpoint_ResetSecurityKey",
+      "method": "POST",
+      "path": "/pullzone/{id}/resetSecurityKey",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Reset Token Key",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_SetForceSSL",
+      "method": "POST",
+      "path": "/pullzone/{id}/setForceSSL",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Set Force SSL",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_UpdatePrivateKeyType",
+      "method": "POST",
+      "path": "/pullzone/{id}/updatePrivateKeyType",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Change hostname private key type",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_AddEdgeRule",
+      "method": "POST",
+      "path": "/pullzone/{pullZoneId}/edgerules/addOrUpdate",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add/Update Edge Rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "PullZonePublic_SetEdgeRuleEnabled",
+      "method": "POST",
+      "path": "/pullzone/{pullZoneId}/edgerules/{edgeRuleId}/setEdgeRuleEnabled",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Set Edge Rule Enabled",
+      "key_scope": "account"
+    },
+    {
+      "id": "PurgePublic_IndexPost",
+      "method": "POST",
+      "path": "/purge",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Purge URL",
+      "key_scope": "account"
+    },
+    {
+      "id": "Create Rate Limit",
+      "method": "POST",
+      "path": "/shield/rate-limit",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Create a Rate Limit for your Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Create Shield Zone",
+      "method": "POST",
+      "path": "/shield/shield-zone",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Create a Shield Zone for your PullZone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Create Custom Access List",
+      "method": "POST",
+      "path": "/shield/shield-zone/{shieldZoneId}/access-lists",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Create a new Custom Access List associated with a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Upload OpenAPI Specification",
+      "method": "POST",
+      "path": "/shield/shield-zone/{shieldZoneId}/api-guardian/spec",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Upload your OpenAPI specification",
+      "key_scope": "account"
+    },
+    {
+      "id": "Create Custom WAF Rule",
+      "method": "POST",
+      "path": "/shield/waf/custom-rule",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Create a new custom WAF rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update Triggered WAF Rule",
+      "method": "POST",
+      "path": "/shield/waf/rules/review-triggered/{shieldZoneId}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Review and update the action of a triggered WAF rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "StorageZonePublic_Add",
+      "method": "POST",
+      "path": "/storagezone",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Storage Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "StorageZonePublic_CheckAvailability",
+      "method": "POST",
+      "path": "/storagezone/checkavailability",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Check the storage zone availability",
+      "key_scope": "account"
+    },
+    {
+      "id": "StorageZonePublic_ResetReadOnlyPassword",
+      "method": "POST",
+      "path": "/storagezone/resetReadOnlyPassword",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Reset Read-Only Password",
+      "key_scope": "account"
+    },
+    {
+      "id": "StorageZonePublic_Update",
+      "method": "POST",
+      "path": "/storagezone/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Update Storage Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "StorageZonePublic_ResetPassword",
+      "method": "POST",
+      "path": "/storagezone/{id}/resetPassword",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Reset Password",
+      "key_scope": "account"
+    },
+    {
+      "id": "CloseAccountEndpoint_CloseAccount",
+      "method": "POST",
+      "path": "/user/closeaccount",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Close the account",
+      "key_scope": "account"
+    },
+    {
+      "id": "AddVideoLibraryEndpoint_AddVideoLibrary",
+      "method": "POST",
+      "path": "/videolibrary",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Video Library",
+      "key_scope": "account"
+    },
+    {
+      "id": "UpdateVideoLibraryEndpoint_UpdateVideoLibrary",
+      "method": "POST",
+      "path": "/videolibrary/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Update Video Library",
+      "key_scope": "account"
+    },
+    {
+      "id": "AddAllowedReferrerEndpoint_AddAllowedReferrer",
+      "method": "POST",
+      "path": "/videolibrary/{id}/addAllowedReferrer",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Allowed Referer",
+      "key_scope": "account"
+    },
+    {
+      "id": "AddBlockedReferrerEndpoint_AddBlockedReferrer",
+      "method": "POST",
+      "path": "/videolibrary/{id}/addBlockedReferrer",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Blocked Referer",
+      "key_scope": "account"
+    },
+    {
+      "id": "RemoveAllowedReferrerEndpoint_RemoveAllowedReferrer",
+      "method": "POST",
+      "path": "/videolibrary/{id}/removeAllowedReferrer",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Remove Allowed Referer",
+      "key_scope": "account"
+    },
+    {
+      "id": "RemoveBlockedReferrerEndpoint_RemoveBlockedReferrer",
+      "method": "POST",
+      "path": "/videolibrary/{id}/removeBlockedReferrer",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Remove Blocked Referer",
+      "key_scope": "account"
+    },
+    {
+      "id": "ResetVideoLibraryApiKeyEndpoint_ResetVideoLibraryApiKey",
+      "method": "POST",
+      "path": "/videolibrary/{id}/resetApiKey",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Reset API Key",
+      "key_scope": "account"
+    },
+    {
+      "id": "ResetVideoLibraryReadOnlyApiKeyEndpoint_ResetVideoLibraryReadOnlyApiKey",
+      "method": "POST",
+      "path": "/videolibrary/{id}/resetReadOnlyApiKey",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Reset Read Only API Key",
+      "key_scope": "account"
+    },
+    {
+      "id": "UpsertEdgeScriptSecretEndpoint_UpsertEdgeScriptSecret",
+      "method": "PUT",
+      "path": "/compute/script/{id}/secrets",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Upsert Secret",
+      "key_scope": "account"
+    },
+    {
+      "id": "UpsertEdgeScriptVariableEndpoint_UpsertEdgeScriptVariable",
+      "method": "PUT",
+      "path": "/compute/script/{id}/variables",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/compute.json",
+      "description": "Upsert Variable",
+      "key_scope": "account"
+    },
+    {
+      "id": "DnsZonePublic_AddRecord",
+      "method": "PUT",
+      "path": "/dnszone/{zoneId}/records",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add DNS Record",
+      "key_scope": "account"
+    },
+    {
+      "id": "Video_UploadVideo",
+      "method": "PUT",
+      "path": "/library/{libraryId}/videos/{videoId}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Upload Video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Video_ReencodeUsingCodec",
+      "method": "PUT",
+      "path": "/library/{libraryId}/videos/{videoId}/outputs/{outputCodecId}",
+      "base_url": "https://video.bunnycdn.com",
+      "docs_url": "https://video.bunnycdn.com/openapi/bunnynet-video-api.public.json",
+      "description": "Add output codec to video",
+      "key_scope": "stream"
+    },
+    {
+      "id": "Upload Custom Response Page",
+      "method": "PUT",
+      "path": "/shield/shield-zone/{shieldZoneId}/custom-page/{pageType}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Upload a custom HTML response page for a Shield Zone",
+      "key_scope": "account"
+    },
+    {
+      "id": "Update Custom WAF Rule",
+      "method": "PUT",
+      "path": "/shield/waf/custom-rule/{id}",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://api.bunny.net/shield/docs/v1/swagger.json",
+      "description": "Update an existing custom WAF rule",
+      "key_scope": "account"
+    },
+    {
+      "id": "AddLiveThumbnailEndpoint_AddThumbnail",
+      "method": "PUT",
+      "path": "/videolibrary/{id}/live/thumbnail",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Live Thumbnail",
+      "key_scope": "account"
+    },
+    {
+      "id": "AddLiveWatermarkEndpoint_AddWatermark",
+      "method": "PUT",
+      "path": "/videolibrary/{id}/live/watermark",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Live Watermark",
+      "key_scope": "account"
+    },
+    {
+      "id": "AddWatermarkEndpoint_AddWatermark",
+      "method": "PUT",
+      "path": "/videolibrary/{id}/watermark",
+      "base_url": "https://api.bunny.net",
+      "docs_url": "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "description": "Add Watermark",
+      "key_scope": "account"
+    },
+    {
+      "method": "PUT",
+      "path": "/{storageZoneName}/{path}/{fileName}",
+      "base_url": "https://storage.bunnycdn.com/",
+      "docs_url": "https://docs.bunny.net/api-reference/storage/openapi.json",
+      "description": "Upload File",
+      "key_scope": "storage"
+    }
   ]
 }
