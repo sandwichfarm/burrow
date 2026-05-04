@@ -30,7 +30,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 
 - [x] **UX-01**: A `Formatter` interface in `internal/format` produces JSON, YAML, table, and TSV output. Command handlers hand off `any` data and never call `json.Marshal` directly.
 - [x] **UX-02**: `--output json|yaml|table|tsv` is supported on all read commands (`endpoints list`, `endpoints resolve`, `contracts validate`, `api`, `doctor`). Default is human-readable; explicit flag is binding.
-- [ ] **UX-03**: When `--output json` is set, stdout contains exactly one valid JSON document; all logs, warnings, and progress go to stderr. Verified by a CI test that pipes every read command through `json.Valid`.
+- [x] **UX-03**: When `--output json` is set, stdout contains exactly one valid JSON document; all logs, warnings, and progress go to stderr. Verified by a CI test that pipes every read command through `json.Valid`.
 - [x] **UX-04**: `burrow version` prints a human-readable line; `burrow version --json` emits structured `{version, commit, date, go_version}` for scripts and CI version-match assertions.
 - [x] **UX-05**: A global `--debug` flag prints request/response metadata to stderr with the `AccessKey` header value redacted. `--debug` never alters stdout in `--output json` mode.
 - [x] **UX-06**: `NO_COLOR` env var (per `no-color.org`) and a `--no-color` flag suppress all ANSI escapes in human-readable output. `--output json|yaml|tsv` is always color-free regardless.
@@ -74,7 +74,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [x] **TEST-01**: `internal/httputil` has tests for: read under cap, read at cap (truncation error), read of zero-length body, and read with a context-cancelled reader.
 - [x] **TEST-02**: `internal/bunny/transport.go` has tests using a mock RoundTripper for: 429 with `Retry-After: 5` (integer), 429 with `Retry-After: <HTTP-date>`, 5xx exponential backoff with full-jitter, per-host limiter isolation, and method-based retry gating (POST never retries).
 - [x] **TEST-03**: `internal/format` has tests for each formatter (JSON, YAML, table, TSV) including empty inputs, nested structures, and a stdout-purity assertion test.
-- [ ] **TEST-04**: A CI integration test pipes `endpoints list --output json`, `contracts validate --output json`, and `api GET /pullzone --output json` through `json.Valid` and fails on any non-JSON byte on stdout.
+- [x] **TEST-04**: A CI integration test pipes `endpoints list --output json`, `contracts validate --output json`, and `api GET /pullzone --output json` through `json.Valid` and fails on any non-JSON byte on stdout.
 - [x] **TEST-05**: `internal/contracts/embedded.go` has tests asserting the bundled contract is non-empty, parses without errors, and contains expected endpoint groups (PullZone, Storage Zone, Stream).
 - [x] **TEST-06**: `internal/readme/ssr.go` and `internal/scrape/htmlparse.go` have fixture-driven tests for: well-formed Bunny docs page, SSR props missing (regex fallback), DOM-walk fallback, and a shape-change-detected warning.
 - [x] **TEST-07**: `internal/credentials` has tests covering each backend's failure modes (mocked via `executil`): keychain unavailable, secret-tool exit-1, pass not installed, registry write failure, file-store fallback warning emitted.
@@ -143,7 +143,7 @@ Populated by the roadmapper (2026-05-03).
 | CONT-07 | Phase 2 | Complete |
 | UX-01 | Phase 3 | Complete |
 | UX-02 | Phase 3 | Complete |
-| UX-03 | Phase 3 | Pending |
+| UX-03 | Phase 3 | Complete |
 | UX-04 | Phase 3 | Complete |
 | UX-05 | Phase 3 | Complete |
 | UX-06 | Phase 3 | Complete |
@@ -172,7 +172,7 @@ Populated by the roadmapper (2026-05-03).
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 1 | Complete |
 | TEST-03 | Phase 3 | Complete |
-| TEST-04 | Phase 3 | Pending |
+| TEST-04 | Phase 3 | Complete |
 | TEST-05 | Phase 2 | Complete |
 | TEST-06 | Phase 1 | Complete |
 | TEST-07 | Phase 1 | Complete |

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-07-PLAN.md (cli.Command Examples + grouped root help)
-last_updated: "2026-05-04T20:10:52.968Z"
+stopped_at: "Completed 03-08-PLAN.md (Phase 3 final wave: --output, --debug, --no-color, DoctorReport, stdout-purity)"
+last_updated: "2026-05-04T20:28:29.258Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 25
-  completed_plans: 24
-  percent: 96
+  completed_plans: 25
+  percent: 100
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 03 (Output Formatter + UX Polish) — EXECUTING
-Plan: 7 of 9
+Plan: 8 of 9
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -74,6 +74,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03 P04 | 3min | 1 tasks | 2 files |
 | Phase 03-output-formatter-ux-polish P06 | 2min | 1 tasks | 4 files |
 | Phase 03-output-formatter-ux-polish P07 | 4min | 2 tasks | 10 files |
+| Phase 03-output-formatter-ux-polish P08 | 13min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -136,6 +137,11 @@ Recent decisions affecting current work:
 - [Phase 03-output-formatter-ux-polish]: Examples field omitted from versionCommand cli.Command literal (cli.Command lacks Examples field today; plan 03-07 introduces it)
 - [Phase 03-output-formatter-ux-polish]: Static rootHelpGroups slice + 'Other:' fallback section: declarative grouping with grep-friendly mapping; future commands without group registration still render under 'Other:' rather than disappearing.
 - [Phase 03-output-formatter-ux-polish]: Examples []string (not Examples Example struct): simplest possible shape; aligns with curl/git/docker --help; per-leaf literals co-located with command definitions for navigability.
+- [Phase 03]: Plan 03-08: extractGlobalFlags preprocessor recognizes --debug/--no-color in any position; '--' switches to passthrough; avoids reworking cli.Runner.parseGlobal
+- [Phase 03]: Plan 03-08: DebugTransport re-wrap happens in App.Run AFTER global parse, BEFORE initDeps (so deps.HTTP captures wrapped client). Avoids threading --debug through httputil.Options
+- [Phase 03]: Plan 03-08: api --output table|tsv politely errors with hint pointing at json|yaml; passthrough remains default (no flag) for binary payloads
+- [Phase 03]: Plan 03-08: doctor build-once-render-twice — DoctorReport populated unconditionally; --output decides whether to dispatch to formatter or run existing human render block (reuses same locals)
+- [Phase 03]: Plan 03-08: empty endpoints list/resolve emit '[]' (json) or empty table; '(none)' / '(no matches)' courtesy on stderr only when --output table; resolve no-match retains ExitError code
 
 ### Pending Todos
 
@@ -150,6 +156,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T20:10:52.965Z
-Stopped at: Completed 03-07-PLAN.md (cli.Command Examples + grouped root help)
+Last session: 2026-05-04T20:28:29.255Z
+Stopped at: Completed 03-08-PLAN.md (Phase 3 final wave: --output, --debug, --no-color, DoctorReport, stdout-purity)
 Resume file: None
