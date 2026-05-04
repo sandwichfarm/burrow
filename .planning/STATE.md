@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-00-PLAN.md (Phase 02 plan 1 of 7)
-last_updated: "2026-05-04T10:12:12.708Z"
+stopped_at: "Completed 02-01-PLAN.md (bundled-contract: 202 endpoints embedded via go:embed; 4 TestBundled_* tests GREEN)"
+last_updated: "2026-05-04T10:20:30.357Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 15
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 02 (Contract Bundling + Key Scope) — EXECUTING
-Plan: 2 of 7
+Plan: 3 of 7
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -61,6 +61,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-http-stability-credential-hardening P06 | 5min | 3 tasks | 5 files |
 | Phase 01-http-stability-credential-hardening P07 | 4min | 3 tasks | 6 files |
 | Phase 02-contract-bundling-key-scope P00 | 6min | 3 tasks | 15 files |
+| Phase 02-contract-bundling-key-scope P01 | 5min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -96,6 +97,7 @@ Recent decisions affecting current work:
 - [Phase 02-contract-bundling-key-scope]: Plan 02-00: storage_fallback.json holds exactly 4 ops (file PUT/GET/DELETE + dir-list GET) per RESEARCH.md correction — original CONTEXT estimated ~12 but Edge Storage's documented surface is 4
 - [Phase 02-contract-bundling-key-scope]: Plan 02-00: data/contract.json committed as 2-endpoint stub (account+storage) so 02-01's //go:embed compiles on first try — replaced with maintainer regen output in 02-01
 - [Phase 02-contract-bundling-key-scope]: Plan 02-00: doctor RED stubs use substring assertions (host names, 'ok', 'fail') rather than exact phrasing so 02-06 implementer picks final wording while contract stays pinned
+- [Phase 02-contract-bundling-key-scope]: 02-01: Live Storage spec used (4 ops); storage_fallback.json not exercised. All 5 Source URLs are canonical (rewrote file:/tmp/... to canonical spec URLs to fix CONT-02 traceability gap in import-openapi --file).
 
 ### Pending Todos
 
@@ -110,6 +112,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T10:12:12.705Z
-Stopped at: Completed 02-00-PLAN.md (Phase 02 plan 1 of 7)
+Last session: 2026-05-04T10:20:30.355Z
+Stopped at: Completed 02-01-PLAN.md (bundled-contract: 202 endpoints embedded via go:embed; 4 TestBundled_* tests GREEN)
 Resume file: None
