@@ -38,16 +38,18 @@ func apiCommand(a *App, deps appDeps) *cli.Command {
 		outPath    string
 		prettyJSON bool
 		headers    stringList
+		output     string
 	)
 
 	return &cli.Command{
 		Name:    "api",
 		Summary: "Call Bunny.net HTTP APIs (generic)",
-		Usage:   "burrow api <METHOD> <PATH|URL> [--json <body>|--file <path>|--stdin] [--header <k:v>] [--out <path>] [--pretty]",
+		Usage:   "burrow api <METHOD> <PATH|URL> [--json <body>|--file <path>|--stdin] [--header <k:v>] [--out <path>] [--pretty] [--output json|yaml]",
 		Examples: []string{
 			"burrow api GET /pullzone",
 			"burrow api POST /pullzone --json '{\"Name\":\"my-zone\"}'",
 			"burrow api GET /pullzone --pretty",
+			"burrow api GET /pullzone --output yaml",
 		},
 		Flags: func(fs *flag.FlagSet) {
 			fs.StringVar(&baseURL, "base-url", "", "Override base URL (default from config, or BURROW_BASE_URL)")
@@ -63,6 +65,7 @@ func apiCommand(a *App, deps appDeps) *cli.Command {
 			fs.BoolVar(&prettyJSON, "pretty", false, "Pretty-print JSON responses")
 
 			fs.Var(&headers, "header", "Extra header (repeatable), e.g. --header 'Accept: application/json'")
+			fs.StringVar(&output, "output", "", "Reformat JSON response: json|yaml (default: passthrough)")
 		},
 		Run: func(ctx context.Context, args []string) error {
 			if len(args) < 2 {
@@ -160,6 +163,19 @@ func apiCommand(a *App, deps appDeps) *cli.Command {
 				_, _ = fmt.Fprintf(a.Err, "< %s\n", resp.Status)
 			}
 
+			// Validate --output value early. table/tsv require structural
+			// knowledge the api command lacks (responses can be any
+			// arbitrary JSON shape). Politely reject those before doing
+			// anything else.
+			switch output {
+			case "", "json", "yaml":
+				// ok
+			case "table", "tsv":
+				return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("api: --output %s not supported (use json or yaml; structural unknown)", output)}
+			default:
+				return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("api: unknown --output %q (supported: json, yaml)", output)}
+			}
+
 			out := a.Out
 			if outPath != "" && outPath != "-" {
 				if err := os.WriteFile(outPath, respBody, 0o644); err != nil {
@@ -169,15 +185,34 @@ func apiCommand(a *App, deps appDeps) *cli.Command {
 			}
 
 			if out != io.Discard {
-				toWrite := respBody
-				if prettyJSON && looksLikeJSON(resp.Header.Get("Content-Type"), respBody) {
-					if p, ok := tryPrettyJSON(respBody); ok {
-						toWrite = p
+				if output == "json" || output == "yaml" {
+					// --output json|yaml: validate response is JSON, then
+					// re-emit via the formatter. Per RESEARCH.md Q9
+					// Option 3: api participates in the format ecosystem
+					// only when the response is JSON; binary/non-JSON
+					// payloads stay on the passthrough path (no flag).
+					if !json.Valid(respBody) {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: fmt.Errorf("api: --output %s requires JSON response (got %d bytes of non-JSON)", output, len(respBody))}
 					}
-				}
-				_, _ = out.Write(toWrite)
-				if len(toWrite) > 0 && toWrite[len(toWrite)-1] != '\n' {
-					_, _ = fmt.Fprintln(out)
+					var parsed any
+					if err := json.Unmarshal(respBody, &parsed); err != nil {
+						return err
+					}
+					if err := formatRead(a, output, parsed); err != nil {
+						return err
+					}
+				} else {
+					// Passthrough (default): preserve pre-Phase-3 behavior.
+					toWrite := respBody
+					if prettyJSON && looksLikeJSON(resp.Header.Get("Content-Type"), respBody) {
+						if p, ok := tryPrettyJSON(respBody); ok {
+							toWrite = p
+						}
+					}
+					_, _ = out.Write(toWrite)
+					if len(toWrite) > 0 && toWrite[len(toWrite)-1] != '\n' {
+						_, _ = fmt.Fprintln(out)
+					}
 				}
 			}
 

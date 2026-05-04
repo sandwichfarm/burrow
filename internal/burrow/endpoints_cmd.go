@@ -2,7 +2,6 @@ package burrow
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -17,8 +16,76 @@ import (
 	"github.com/sandwich/burrow/internal/bunny"
 	"github.com/sandwich/burrow/internal/cli"
 	"github.com/sandwich/burrow/internal/contracts"
+	"github.com/sandwich/burrow/internal/format"
 	"github.com/sandwich/burrow/internal/httputil"
 )
+
+// endpointTableRow is the Tabler adapter used by `endpoints list` and
+// `endpoints resolve` when emitting --output table or --output tsv.
+// Renders the 4-column METHOD | PATH | SCOPE | BASE_URL view (per
+// CONTEXT.md decision). Unknown values render as "-" so columns stay
+// rectangular.
+type endpointTableRow struct{ Method, Path, Scope, BaseURL string }
+
+func (e endpointTableRow) Headers() []string { return []string{"METHOD", "PATH", "SCOPE", "BASE_URL"} }
+func (e endpointTableRow) Row() []string {
+	scope := e.Scope
+	if scope == "" {
+		scope = "-"
+	}
+	base := e.BaseURL
+	if base == "" {
+		base = "-"
+	}
+	return []string{e.Method, e.Path, scope, base}
+}
+
+// resolveOutputName reduces (--output, legacy --json, default) into a
+// single canonical formatter name. Used by every read command.
+//   - explicit --output wins
+//   - else legacy --json sets json
+//   - else default (typically "table") wins
+func resolveOutputName(outputFlag string, legacyJSON bool, defaultName string) string {
+	if outputFlag != "" {
+		return outputFlag
+	}
+	if legacyJSON {
+		return "json"
+	}
+	return defaultName
+}
+
+// formatRead is the canonical write path for read commands. It picks
+// the formatter by name (with a NoColor + IsTTY check for the table
+// case) and writes data to a.Out. Errors fall through to the runner's
+// handleError, where ExitCodeError-wrapped usage errors render with
+// exit code 2.
+func formatRead(a *App, name string, data any) error {
+	var f format.Formatter
+	if name == "table" {
+		color := !a.NoColor && format.IsTTY(a.Out)
+		f = format.NewTable(color, 0)
+	} else {
+		var err error
+		f, err = format.For(name)
+		if err != nil {
+			return cli.ExitCodeError{Code: cli.ExitUsage, Err: err}
+		}
+	}
+	return f.Format(a.Out, data)
+}
+
+// endpointTablerSlice converts a []contracts.Endpoint to a
+// []format.Tabler ready for the table/tsv formatters. JSON/YAML
+// formatters consume the raw []contracts.Endpoint directly so their
+// snake_case JSON tags drive the field names.
+func endpointTablerSlice(eps []contracts.Endpoint) []format.Tabler {
+	rows := make([]format.Tabler, len(eps))
+	for i, e := range eps {
+		rows[i] = endpointTableRow{Method: e.Method, Path: e.Path, Scope: e.KeyScope, BaseURL: e.BaseURL}
+	}
+	return rows
+}
 
 // endpointsResolveOnce gates the one-time bundled-fallback stderr notice
 // emitted by contracts.Resolve when the read commands fall back to the
@@ -33,9 +100,11 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 	var listPrefix string
 	var listSearch string
 	var listJSON bool
+	var listOutput string
 
 	var resolvePath string
 	var resolveJSON bool
+	var resolveOutput string
 
 	var callContractPath string
 	var callBaseURL string
@@ -70,7 +139,8 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 					fs.StringVar(&listMethod, "method", "", "Filter by HTTP method")
 					fs.StringVar(&listPrefix, "prefix", "", "Filter by path prefix")
 					fs.StringVar(&listSearch, "search", "", "Substring match against method/path/docs")
-					fs.BoolVar(&listJSON, "json", false, "Print JSON")
+					fs.BoolVar(&listJSON, "json", false, "Print JSON (deprecated: use --output json)")
+					fs.StringVar(&listOutput, "output", "", "Output format: json|yaml|table|tsv (default table)")
 				},
 				Run: func(ctx context.Context, args []string) error {
 					_ = ctx
@@ -94,25 +164,27 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 					}
 
 					eps := filterEndpoints(c.Endpoints, listMethod, listPrefix, listSearch)
-					if listJSON {
-						b, err := json.MarshalIndent(eps, "", "  ")
-						if err != nil {
-							return err
-						}
-						b = append(b, '\n')
-						_, _ = a.Out.Write(b)
-						return nil
-					}
+					name := resolveOutputName(listOutput, listJSON, "table")
 
-					for _, e := range eps {
-						docs := e.DocsURL
-						if docs == "" {
-							docs = "-"
+					// JSON/YAML formatters: hand the typed slice directly so
+					// snake_case JSON tags drive field names. Force a
+					// non-nil empty slice so json.Marshal emits "[]"
+					// (not "null") when nothing matched.
+					if name == "json" || name == "yaml" {
+						if eps == nil {
+							eps = []contracts.Endpoint{}
 						}
-						_, _ = fmt.Fprintf(a.Out, "%s\t%s\t%s\n", e.Method, e.Path, docs)
+						return formatRead(a, name, eps)
 					}
-					if len(eps) == 0 {
-						_, _ = fmt.Fprintln(a.Out, "(none)")
+					// Table/TSV: project to the 4-column Tabler view.
+					if err := formatRead(a, name, endpointTablerSlice(eps)); err != nil {
+						return err
+					}
+					// UX-03: human courtesy on stderr only — stdout stays
+					// pure. The legacy "(none)" line previously polluted
+					// stdout (broke `--output json` consumers).
+					if len(eps) == 0 && name == "table" {
+						_, _ = fmt.Fprintln(a.Err, "(none)")
 					}
 					return nil
 				},
@@ -127,7 +199,8 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&resolvePath, "path", "", "Contract file path (overrides resolution chain)")
-					fs.BoolVar(&resolveJSON, "json", false, "Print JSON of matches")
+					fs.BoolVar(&resolveJSON, "json", false, "Print JSON of matches (deprecated: use --output json)")
+					fs.StringVar(&resolveOutput, "output", "", "Output format: json|yaml|table|tsv (default table)")
 				},
 				Run: func(ctx context.Context, args []string) error {
 					_ = ctx
@@ -167,26 +240,31 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 						}
 					}
 
-					if resolveJSON {
-						b, err := json.MarshalIndent(matches, "", "  ")
-						if err != nil {
+					name := resolveOutputName(resolveOutput, resolveJSON, "table")
+
+					// Always emit the formatter output for the chosen format
+					// (even when matches==0 — JSON callers expect "[]"
+					// rather than the legacy "(no matches)" stdout token).
+					if name == "json" || name == "yaml" {
+						if matches == nil {
+							matches = []contracts.Endpoint{}
+						}
+						if err := formatRead(a, name, matches); err != nil {
 							return err
 						}
-						b = append(b, '\n')
-						_, _ = a.Out.Write(b)
-						return nil
-					}
-
-					if len(matches) == 0 {
-						_, _ = fmt.Fprintln(a.Out, "(no matches)")
-						return cli.ExitCodeError{Code: cli.ExitError}
-					}
-					for _, e := range matches {
-						docs := e.DocsURL
-						if docs == "" {
-							docs = "-"
+					} else {
+						if err := formatRead(a, name, endpointTablerSlice(matches)); err != nil {
+							return err
 						}
-						_, _ = fmt.Fprintf(a.Out, "%s\t%s\t%s\n", e.Method, e.Path, docs)
+					}
+					// Empty-result behavior: human courtesy on stderr; exit
+					// code remains ExitError so script consumers detect the
+					// condition without parsing stdout.
+					if len(matches) == 0 {
+						if name == "table" {
+							_, _ = fmt.Fprintln(a.Err, "(no matches)")
+						}
+						return cli.ExitCodeError{Code: cli.ExitError}
 					}
 					return nil
 				},

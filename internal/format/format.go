@@ -29,6 +29,11 @@ var ErrUnknownFormat = errors.New("format: unknown format")
 // containing "empty name"; an unrecognized name returns an error
 // wrapping ErrUnknownFormat with the offending value and the supported
 // list.
+//
+// The "table" formatter returned here is constructed with Color=false
+// and Width=0 (auto-size from $COLUMNS / 120 fallback). Callers that
+// want explicit control over color (e.g., to honor --no-color or
+// IsTTY()) should use NewTable instead.
 func For(name string) (Formatter, error) {
 	switch name {
 	case "json":
@@ -44,4 +49,17 @@ func For(name string) (Formatter, error) {
 	default:
 		return nil, fmt.Errorf("%w %q (supported: json, yaml, table, tsv)", ErrUnknownFormat, name)
 	}
+}
+
+// NewTable returns a tableFormatter with explicit color and width
+// settings. color controls whether the header row is wrapped in ANSI
+// bold; the structured formatters (json/yaml/tsv) NEVER emit ANSI
+// regardless of input. width fixes the rendering width — pass 0 to
+// auto-detect via $COLUMNS / 120 fallback (the typical production case).
+//
+// Callers in read commands typically resolve color via
+// !App.NoColor && format.IsTTY(App.Out) before invoking this constructor;
+// see internal/burrow/*_cmd.go for the canonical wireup.
+func NewTable(color bool, width int) Formatter {
+	return tableFormatter{Color: color, Width: width}
 }

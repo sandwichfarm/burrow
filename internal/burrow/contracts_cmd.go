@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -23,6 +22,15 @@ import (
 	"github.com/sandwich/burrow/internal/readme"
 )
 
+// contractsValidateReport is the structured payload `contracts validate
+// --output json|yaml|tsv` emits. JSON tags drive the field names; YAML
+// inherits via JSON round-trip in the formatter.
+type contractsValidateReport struct {
+	OK        bool   `json:"ok"`
+	Error     string `json:"error,omitempty"`
+	Endpoints int    `json:"endpoints"`
+}
+
 // contractsResolveOnce gates the one-time bundled-fallback stderr notice
 // for the read-only contracts subcommands (show, validate). Sync, init,
 // and import-openapi keep contracts.Load because they target a specific
@@ -34,8 +42,10 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 
 	var showPath string
 	var showJSON bool
+	var showOutput string
 
 	var validatePath string
+	var validateOutput string
 
 	var initPath string
 	var initForce bool
@@ -63,7 +73,8 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&showPath, "path", "", "Contract file path (overrides resolution chain)")
-					fs.BoolVar(&showJSON, "json", false, "Print full contract JSON")
+					fs.BoolVar(&showJSON, "json", false, "Print full contract JSON (deprecated: use --output json)")
+					fs.StringVar(&showOutput, "output", "", "Output format: json|yaml|table|tsv (default human summary)")
 				},
 				Run: func(ctx context.Context, args []string) error {
 					_ = ctx
@@ -81,15 +92,15 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 					if err != nil {
 						return err
 					}
-					if showJSON {
-						b, err := json.MarshalIndent(c, "", "  ")
-						if err != nil {
-							return err
-						}
-						b = append(b, '\n')
-						_, _ = a.Out.Write(b)
-						return nil
+					name := resolveOutputName(showOutput, showJSON, "table")
+					// JSON/YAML/TSV: hand the entire Contract to the
+					// formatter (snake_case JSON tags drive field names).
+					if name == "json" || name == "yaml" || name == "tsv" {
+						return formatRead(a, name, c)
 					}
+					// "table" / default: preserve the existing human path
+					// verbatim — a Contract doesn't fit a row-grid model
+					// cleanly and the existing layout is well-tested.
 					var displayPath string
 					if source == contracts.SourceEmbedded {
 						displayPath = "(bundled)"
@@ -118,6 +129,7 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&validatePath, "path", "", "Contract file path (overrides resolution chain)")
+					fs.StringVar(&validateOutput, "output", "", "Output format: json|yaml|table|tsv (default human OK message)")
 				},
 				Run: func(ctx context.Context, args []string) error {
 					_ = ctx
@@ -135,8 +147,29 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 					if err != nil {
 						return err
 					}
-					if err := contracts.Validate(c); err != nil {
-						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					vErr := contracts.Validate(c)
+					name := resolveOutputName(validateOutput, false, "table")
+					// Structured paths emit a contractsValidateReport AND
+					// preserve the existing exit code semantics: failure
+					// returns ExitError so script consumers detect via $? .
+					if name == "json" || name == "yaml" || name == "tsv" {
+						report := contractsValidateReport{
+							OK:        vErr == nil,
+							Endpoints: len(c.Endpoints),
+						}
+						if vErr != nil {
+							report.Error = vErr.Error()
+						}
+						if err := formatRead(a, name, report); err != nil {
+							return err
+						}
+						if vErr != nil {
+							return cli.ExitCodeError{Code: cli.ExitError}
+						}
+						return nil
+					}
+					if vErr != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: vErr}
 					}
 					_, _ = fmt.Fprintf(a.Out, "OK (%d endpoints)\n", len(c.Endpoints))
 					return nil
