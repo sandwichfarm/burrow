@@ -146,7 +146,10 @@ the license is decided.
   2. Tab-completing `burrow endpoints call <TAB>` suggests endpoint paths read from the local contract file, with no network requests and no credential store access.
   3. Completion completes successfully in under 200ms on a system with networking blocked — verified by running the completion subcommand in a network-isolated context.
 
-**Plans**: TBD
+**Plans**: 3 plans (3 waves)
+- [ ] 04-00-PLAN.md — Wave 1: RED test scaffolding + offline contract fixture (COMP-01..03, TEST-08 stubs)
+- [ ] 04-01-PLAN.md — Wave 2: cli.Hidden field + 4 embedded shell templates + completionCommand + hidden __complete endpoints (COMP-01, COMP-02)
+- [ ] 04-02-PLAN.md — Wave 3: Linux-only unshare -rn offline-latency test + goreleaser smoke-test docs (COMP-03, TEST-08)
 
 **Risk**: goreleaser's `generate_completions_from_executable: true` compatibility with burrow's hand-rolled (non-Cobra) completion subcommand needs a test run during this phase before committing to the Homebrew Casks config.
 
@@ -182,7 +185,7 @@ the license is decided.
 | 1. HTTP Stability + Credential Hardening | 0/0 | Not started | - |
 | 2. Contract Bundling + Key Scope | 0/0 | Not started | - |
 | 3. Output Formatter + UX Polish | 0/0 | Not started | - |
-| 4. Shell Completions | 0/0 | Not started | - |
+| 4. Shell Completions | 0/3 | Not started | - |
 | 5. OSS Hygiene + Release Infrastructure + CI/CD | 0/0 | Not started | - |
 
 ---
