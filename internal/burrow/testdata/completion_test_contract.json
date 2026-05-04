@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/pullzone",
+      "key_scope": "account"
+    },
+    {
+      "method": "GET",
+      "path": "/pullzone/{id}",
+      "key_scope": "account"
+    },
+    {
+      "method": "DELETE",
+      "path": "/storagezone/{id}/{path}",
+      "key_scope": "storage"
+    },
+    {
+      "method": "POST",
+      "path": "/library/{libraryId}/videos",
+      "key_scope": "stream"
+    },
+    {
+      "method": "GET",
+      "path": "/statistics",
+      "key_scope": "account"
+    }
+  ]
+}
