@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-06-PLAN.md (doctor-expansion); Phase 2 mechanically complete
-last_updated: "2026-05-04T14:11:00.060Z"
+stopped_at: Completed 02-07-PLAN.md (gap closure)
+last_updated: "2026-05-04T14:33:58.662Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 15
-  completed_plans: 15
+  total_plans: 16
+  completed_plans: 16
   percent: 100
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 02 (Contract Bundling + Key Scope) — EXECUTING
-Plan: 6 of 7
+Plan: 7 of 7
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -65,6 +65,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-contract-bundling-key-scope P04 | 3min | 2 tasks | 2 files |
 | Phase 02-contract-bundling-key-scope P02 | 5min | 2 tasks | 6 files |
 | Phase 02-contract-bundling-key-scope P06 | 5min | 3 tasks | 4 files |
+| Phase 02 P07 | 5min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -108,6 +109,7 @@ Recent decisions affecting current work:
 - [Phase 02-contract-bundling-key-scope]: Plan 02-06: probeBaseURLs uses sync.WaitGroup + buffered-channel semaphore (stdlib only, no errgroup); probeMaxInFlight=4, probeTimeout=5s; OK() = status in [200, 500); never sets AccessKey (built via http.NewRequestWithContext directly, NOT bunny.Client.NewRequest)
 - [Phase 02-contract-bundling-key-scope]: Plan 02-06: doctor uses aggregate-report mode (exits 0 even on probe/validation failures); Connectivity section placed AFTER Tools (env-vars → CI notice → Tools → Connectivity); Phase 1 output preserved verbatim — all 3 Phase 1 doctor tests still PASS
 - [Phase 02-contract-bundling-key-scope]: Plan 02-06: per-service env vars (BURROW_STREAM_BASE_URL, BURROW_STORAGE_BASE_URL) reported via bunny.EnvStreamBaseURL/EnvStorageBaseURL constants — no literal-string drift (RESEARCH.md Pitfall 7); Phase 2 mechanically complete (all CONT-01..07, TEST-05, TEST-09 RED tests are GREEN)
+- [Phase 02]: Plan 02-07: Closed Phase 2 user-visible gap by wiring 5 contracts.Load callsites in endpoints list/resolve/call and contracts show/validate to contracts.Resolve. Read-command flag defaults changed to '' so the env -> config -> bundled chain is preserved. Sync/init/import-openapi keep Load (write-path).
 
 ### Pending Todos
 
@@ -122,6 +124,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T14:10:42.011Z
-Stopped at: Completed 02-06-PLAN.md (doctor-expansion); Phase 2 mechanically complete
+Last session: 2026-05-04T14:33:58.659Z
+Stopped at: Completed 02-07-PLAN.md (gap closure)
 Resume file: None
