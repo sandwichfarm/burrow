@@ -100,9 +100,16 @@ the license is decided.
   4. Running `burrow doctor` reports the active credential store, warns if it is the plaintext file backend, and confirms connectivity to each Bunny service base URL.
   5. Setting `BURROW_STREAM_BASE_URL` overrides the stream endpoint base URL without affecting requests to `api.bunny.net`.
 
-**Plans**: TBD
+**Plans**: 7 plans (4 waves)
+- [ ] 02-00-PLAN.md — Wave 0: Test scaffolding + JSON fixtures + stub data files (RED stubs for CONT-01..07/TEST-05/TEST-09)
+- [ ] 02-01-PLAN.md — Wave 1: Embedded bundled contract via //go:embed + maintainer regen pipeline (CONT-01, CONT-02, TEST-05)
+- [ ] 02-02-PLAN.md — Wave 1: Layered contract resolution chain + sync.Once notice (CONT-03)
+- [ ] 02-03-PLAN.md — Wave 1: Endpoint struct extension + Merge function + sync wired to Merge (CONT-04, TEST-09)
+- [ ] 02-04-PLAN.md — Wave 2: Key-scope mismatch warning + --ignore-scope flag + deprecated warning (CONT-05)
+- [ ] 02-05-PLAN.md — Wave 2: bunny.BaseURLFor + per-service env vars + endpoints call wiring (CONT-06)
+- [ ] 02-06-PLAN.md — Wave 3: doctor expansion (contract source + scope counts + concurrent connectivity probes + validation) (CONT-07)
 
-**Risk**: Storage API OpenAPI spec URL is listed as a relative path in STACK.md — verify it resolves before building the import pipeline. If the spec URL is broken, the Storage Zone coverage in the bundled contract must come from another source (Core API spec or manual curation).
+**Risk**: Storage API OpenAPI spec URL was verified live during research (HTTP 200, 4 documented operations). storage_fallback.json kept as defense-in-depth in case the spec URL breaks during a future maintainer regen. Storage spec returning only 4 endpoints is the actual API surface — not a regen failure (RESEARCH.md Pitfall 9).
 
 ---
 
