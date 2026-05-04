@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-04-PLAN.md
-last_updated: "2026-05-04T19:57:20.320Z"
+stopped_at: Completed 03-06-PLAN.md
+last_updated: "2026-05-04T20:03:08.417Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 25
-  completed_plans: 22
-  percent: 88
+  completed_plans: 23
+  percent: 92
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 03 (Output Formatter + UX Polish) — EXECUTING
-Plan: 5 of 9
+Plan: 6 of 9
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -72,6 +72,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-output-formatter-ux-polish P03 | 7min | 2 tasks | 5 files |
 | Phase 03-output-formatter-ux-polish P05 | 4min | 1 tasks | 3 files |
 | Phase 03 P04 | 3min | 1 tasks | 2 files |
+| Phase 03-output-formatter-ux-polish P06 | 2min | 1 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -130,6 +131,8 @@ Recent decisions affecting current work:
 - [Phase 03]: ColorEnabled three-gate order: --no-color flag → NO_COLOR env (presence-not-value, no-color.org) → IsTTY (via os.File.Stat().Mode()&os.ModeCharDevice). Stdlib-only, no golang.org/x/term.
 - [Phase 03]: Use os.Pipe() write end (not /dev/null) as deterministic non-TTY *os.File in TTY-detection tests. /dev/null IS a character device on Linux so ModeCharDevice is set; pipes are FIFOs and reliably fail the check.
 - [Phase 03]: Structured-formats-never-colored regression test in color_test.go iterates json|yaml|tsv and asserts !bytes.Contains(output, []byte{0x1b}). Locks UX-06's CONTEXT lock as a runtime invariant rather than convention.
+- [Phase 03-output-formatter-ux-polish]: version --json wire shape locked: {version, commit, date, go_version} exactly 4 keys, snake_case, single-line JSON + \n
+- [Phase 03-output-formatter-ux-polish]: Examples field omitted from versionCommand cli.Command literal (cli.Command lacks Examples field today; plan 03-07 introduces it)
 
 ### Pending Todos
 
@@ -144,6 +147,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T19:57:06.555Z
-Stopped at: Completed 03-04-PLAN.md
+Last session: 2026-05-04T20:03:08.413Z
+Stopped at: Completed 03-06-PLAN.md
 Resume file: None
