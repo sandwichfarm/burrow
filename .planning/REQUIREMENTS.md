@@ -38,9 +38,9 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 
 ### Completions — Shell-Native and Offline-Only
 
-- [ ] **COMP-01**: `burrow completion bash|zsh|fish|powershell` prints a static shell completion script suitable for sourcing or installing into the shell's completion directory.
-- [ ] **COMP-02**: Completions cover top-level subcommands, common flags (`--output`, `--debug`, `--no-color`, `--base-url`), and contract-aware endpoint paths (read from local contract on completion-time, no network).
-- [ ] **COMP-03**: Completion subcommands are strictly offline: they never open sockets, never resolve credentials, never spawn subprocesses for credential stores. Verified by a `unshare -n`-style test asserting completion completes successfully with networking blocked, in <200ms.
+- [x] **COMP-01**: `burrow completion bash|zsh|fish|powershell` prints a static shell completion script suitable for sourcing or installing into the shell's completion directory.
+- [x] **COMP-02**: Completions cover top-level subcommands, common flags (`--output`, `--debug`, `--no-color`, `--base-url`), and contract-aware endpoint paths (read from local contract on completion-time, no network).
+- [x] **COMP-03**: Completion subcommands are strictly offline: they never open sockets, never resolve credentials, never spawn subprocesses for credential stores. Verified by a `unshare -n`-style test asserting completion completes successfully with networking blocked, in <200ms.
 
 ### Release Infrastructure — Multi-Platform, Multi-Channel
 
@@ -78,7 +78,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [x] **TEST-05**: `internal/contracts/embedded.go` has tests asserting the bundled contract is non-empty, parses without errors, and contains expected endpoint groups (PullZone, Storage Zone, Stream).
 - [x] **TEST-06**: `internal/readme/ssr.go` and `internal/scrape/htmlparse.go` have fixture-driven tests for: well-formed Bunny docs page, SSR props missing (regex fallback), DOM-walk fallback, and a shape-change-detected warning.
 - [x] **TEST-07**: `internal/credentials` has tests covering each backend's failure modes (mocked via `executil`): keychain unavailable, secret-tool exit-1, pass not installed, registry write failure, file-store fallback warning emitted.
-- [ ] **TEST-08**: `burrow completion`'s offline guarantee is verified by a test that runs the subcommand under blocked networking and asserts it returns successfully in <200ms.
+- [x] **TEST-08**: `burrow completion`'s offline guarantee is verified by a test that runs the subcommand under blocked networking and asserts it returns successfully in <200ms.
 - [x] **TEST-09**: `contracts sync` has a test asserting that a contract entry tagged `user_defined: true` survives a sync that would otherwise rewrite it.
 - [ ] **TEST-10**: The release workflow contains a step asserting `./burrow version` matches `${{ github.ref_name }}`.
 
@@ -148,9 +148,9 @@ Populated by the roadmapper (2026-05-03).
 | UX-05 | Phase 3 | Complete |
 | UX-06 | Phase 3 | Complete |
 | UX-07 | Phase 3 | Complete |
-| COMP-01 | Phase 4 | Pending |
-| COMP-02 | Phase 4 | Pending |
-| COMP-03 | Phase 4 | Pending |
+| COMP-01 | Phase 4 | Complete |
+| COMP-02 | Phase 4 | Complete |
+| COMP-03 | Phase 4 | Complete |
 | REL-01 | Phase 5 | Pending |
 | REL-02 | Phase 5 | Pending |
 | REL-03 | Phase 5 | Pending |
@@ -176,7 +176,7 @@ Populated by the roadmapper (2026-05-03).
 | TEST-05 | Phase 2 | Complete |
 | TEST-06 | Phase 1 | Complete |
 | TEST-07 | Phase 1 | Complete |
-| TEST-08 | Phase 4 | Pending |
+| TEST-08 | Phase 4 | Complete |
 | TEST-09 | Phase 2 | Complete |
 | TEST-10 | Phase 5 | Pending |
 

@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 03-08-PLAN.md (Phase 3 final wave: --output, --debug, --no-color, DoctorReport, stdout-purity)"
-last_updated: "2026-05-04T20:34:46.253Z"
+stopped_at: "Completed 04-00-PLAN.md (Wave 0: 9 RED stubs + 5-endpoint completion fixture)"
+last_updated: "2026-05-04T22:01:52.862Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 25
-  completed_plans: 25
-  percent: 100
+  total_plans: 28
+  completed_plans: 26
+  percent: 93
 ---
 
 # Project State
@@ -21,12 +21,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-03)
 
 **Core value:** A trustworthy, scriptable Bunny.net CLI that anyone can install in one command and use safely in CI.
-**Current focus:** Phase 03 — Output Formatter + UX Polish
+**Current focus:** Phase 04 — Shell Completions
 
 ## Current Position
 
-Phase: 4
-Plan: Not started
+Phase: 04 (Shell Completions) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -76,6 +76,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-output-formatter-ux-polish P06 | 2min | 1 tasks | 4 files |
 | Phase 03-output-formatter-ux-polish P07 | 4min | 2 tasks | 10 files |
 | Phase 03-output-formatter-ux-polish P08 | 13min | 3 tasks | 8 files |
+| Phase 04-shell-completions P00 | 2min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -143,6 +144,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Plan 03-08: api --output table|tsv politely errors with hint pointing at json|yaml; passthrough remains default (no flag) for binary payloads
 - [Phase 03]: Plan 03-08: doctor build-once-render-twice — DoctorReport populated unconditionally; --output decides whether to dispatch to formatter or run existing human render block (reuses same locals)
 - [Phase 03]: Plan 03-08: empty endpoints list/resolve emit '[]' (json) or empty table; '(none)' / '(no matches)' courtesy on stderr only when --output table; resolve no-match retains ExitError code
+- [Phase 04-shell-completions]: Plan 04-00: Approach B (t.Skip + godoc-as-active-code) used for 9 Phase 4 RED stubs — same precedent as 02-00 / 03-00. Build & test stay GREEN through Wave 0; Wave 1 has a mechanical RED→GREEN target.
+- [Phase 04-shell-completions]: Plan 04-00: completion_test_contract.json is hand-authored (5 endpoints exactly: 3 with {param} placeholders, 1 each scope). Minimal shape (method/path/key_scope only) forces __complete endpoints to read only Endpoint.Path.
+- [Phase 04-shell-completions]: Plan 04-00: completion_cmd_test.go imports only the testing package — godoc bodies (referencing context/strings/http/filepath/sync) document Wave 1 imports without committing today; avoids unused-import build breaks if Wave 1 reshapes helpers.
 
 ### Pending Todos
 
@@ -157,6 +161,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T20:28:29.255Z
-Stopped at: Completed 03-08-PLAN.md (Phase 3 final wave: --output, --debug, --no-color, DoctorReport, stdout-purity)
+Last session: 2026-05-04T22:01:43.211Z
+Stopped at: Completed 04-00-PLAN.md (Wave 0: 9 RED stubs + 5-endpoint completion fixture)
 Resume file: None

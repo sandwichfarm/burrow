@@ -147,7 +147,7 @@ the license is decided.
   3. Completion completes successfully in under 200ms on a system with networking blocked — verified by running the completion subcommand in a network-isolated context.
 
 **Plans**: 3 plans (3 waves)
-- [ ] 04-00-PLAN.md — Wave 1: RED test scaffolding + offline contract fixture (COMP-01..03, TEST-08 stubs)
+- [x] 04-00-PLAN.md — Wave 1: RED test scaffolding + offline contract fixture (COMP-01..03, TEST-08 stubs)
 - [ ] 04-01-PLAN.md — Wave 2: cli.Hidden field + 4 embedded shell templates + completionCommand + hidden __complete endpoints (COMP-01, COMP-02)
 - [ ] 04-02-PLAN.md — Wave 3: Linux-only unshare -rn offline-latency test + goreleaser smoke-test docs (COMP-03, TEST-08)
 
