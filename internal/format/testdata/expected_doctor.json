@@ -1,0 +1,7 @@
+{
+  "credential": {"store": "file", "is_file_fallback": true, "warning": "", "api_key_set": false, "api_key_source": ""},
+  "contract": {"source": "bundled", "path": "(bundled)", "endpoints": 0, "validation": {"ok": true, "error": ""}},
+  "connectivity": [],
+  "scope_counts": {"account": 0, "storage": 0, "stream": 0, "unknown": 0},
+  "env_vars": {}
+}

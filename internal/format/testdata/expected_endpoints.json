@@ -1,0 +1,16 @@
+[
+  {
+    "id": "list-pullzones",
+    "method": "GET",
+    "path": "/pullzone",
+    "base_url": "https://api.bunny.net",
+    "key_scope": "account"
+  },
+  {
+    "id": "create-storagezone",
+    "method": "POST",
+    "path": "/storagezone",
+    "base_url": "https://api.bunny.net",
+    "key_scope": "account"
+  }
+]

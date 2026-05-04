@@ -1,0 +1,10 @@
+- base_url: https://api.bunny.net
+  id: list-pullzones
+  key_scope: account
+  method: GET
+  path: /pullzone
+- base_url: https://api.bunny.net
+  id: create-storagezone
+  key_scope: account
+  method: POST
+  path: /storagezone

@@ -1,0 +1,3 @@
+METHOD  PATH           SCOPE    BASE_URL
+GET     /pullzone      account  https://api.bunny.net
+POST    /storagezone   account  https://api.bunny.net
