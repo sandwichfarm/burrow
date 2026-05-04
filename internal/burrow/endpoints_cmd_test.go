@@ -5,6 +5,7 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -176,169 +177,180 @@ func TestEndpointsCall_InfersBaseURLFromContract(t *testing.T) {
 // request. RED until 02-04 (key-scope-mismatch) lands the warning logic
 // + --ignore-scope flag.
 func TestEndpointsCall_ScopeMismatch_Warns(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-04 (key-scope-mismatch)")
-	/*
-		cfgDir := t.TempDir()
-		// Use the testdata fixture so the contract has a storage-scoped endpoint.
-		fixture, err := os.ReadFile("../contracts/testdata/test_contract.json")
-		if err != nil {
-			t.Fatalf("read fixture: %v", err)
-		}
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
-			t.Fatalf("write contract: %v", err)
-		}
-		env := map[string]string{
-			"BURROW_CONFIG_DIR":    cfgDir,
-			"BURROW_CONTRACT_PATH": contractPath,
-			"BUNNY_API_KEY":        "account-key",
-		}
+	t.Parallel()
 
-		var out, errBuf bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = &out
-		app.Err = &errBuf
-		app.In = strings.NewReader("")
-		app.Env = func(k string) string { return env[k] }
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			return newResponse(r, 200, "application/json", `{"ok":true}`), nil
-		})}
+	cfgDir := t.TempDir()
+	// Use the testdata fixture so the contract has a storage-scoped endpoint.
+	fixture, err := os.ReadFile("../contracts/testdata/test_contract.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
+		t.Fatalf("write contract: %v", err)
+	}
+	env := map[string]string{
+		"BURROW_CONFIG_DIR":    cfgDir,
+		"BURROW_CONTRACT_PATH": contractPath,
+		"BUNNY_API_KEY":        "account-key",
+	}
 
-		code := app.Run(context.Background(), []string{
-			"endpoints", "call", "GET", "/{storageZoneName}/",
-			"--param", "storageZoneName=test",
-		})
-		if code != 0 {
-			t.Fatalf("expected exit 0, got %d (stderr: %s)", code, errBuf.String())
-		}
-		stderr := errBuf.String()
-		if !strings.Contains(stderr, "Warning: this endpoint requires a") {
-			t.Fatalf("expected scope-mismatch warning, got: %s", stderr)
-		}
-		if !strings.Contains(stderr, "storage") {
-			t.Fatalf("expected warning to mention 'storage' scope, got: %s", stderr)
-		}
-		if !strings.Contains(stderr, "--ignore-scope to suppress this warning") {
-			t.Fatalf("expected warning to mention --ignore-scope, got: %s", stderr)
-		}
-	*/
+	var out, errBuf bytes.Buffer
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &out
+	app.Err = &errBuf
+	app.In = strings.NewReader("")
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		return newResponse(r, 200, "application/json", `{"ok":true}`), nil
+	})}
+
+	code := app.Run(context.Background(), []string{
+		"endpoints", "call", "GET", "/{storageZoneName}/",
+		"--param", "storageZoneName=test",
+	})
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d (stderr: %s)", code, errBuf.String())
+	}
+	stderr := errBuf.String()
+	if !strings.Contains(stderr, "Warning: this endpoint requires a") {
+		t.Fatalf("expected scope-mismatch warning, got: %s", stderr)
+	}
+	if !strings.Contains(stderr, "storage") {
+		t.Fatalf("expected warning to mention 'storage' scope, got: %s", stderr)
+	}
+	if !strings.Contains(stderr, "--ignore-scope to suppress this warning") {
+		t.Fatalf("expected warning to mention --ignore-scope, got: %s", stderr)
+	}
 }
 
 // TestEndpointsCall_IgnoreScope_Suppresses pins CONT-05: --ignore-scope
 // flag suppresses the scope-mismatch warning. Request still dispatched.
 func TestEndpointsCall_IgnoreScope_Suppresses(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-04 (key-scope-mismatch)")
-	/*
-		cfgDir := t.TempDir()
-		fixture, _ := os.ReadFile("../contracts/testdata/test_contract.json")
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		_ = os.WriteFile(contractPath, fixture, 0o600)
-		env := map[string]string{
-			"BURROW_CONFIG_DIR":    cfgDir,
-			"BURROW_CONTRACT_PATH": contractPath,
-			"BUNNY_API_KEY":        "account-key",
-		}
+	t.Parallel()
 
-		var errBuf bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = io.Discard
-		app.Err = &errBuf
-		app.In = strings.NewReader("")
-		app.Env = func(k string) string { return env[k] }
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			return newResponse(r, 200, "application/json", `{}`), nil
-		})}
+	cfgDir := t.TempDir()
+	fixture, err := os.ReadFile("../contracts/testdata/test_contract.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
+		t.Fatalf("write contract: %v", err)
+	}
+	env := map[string]string{
+		"BURROW_CONFIG_DIR":    cfgDir,
+		"BURROW_CONTRACT_PATH": contractPath,
+		"BUNNY_API_KEY":        "account-key",
+	}
 
-		code := app.Run(context.Background(), []string{
-			"endpoints", "call", "GET", "/{storageZoneName}/",
-			"--param", "storageZoneName=test",
-			"--ignore-scope",
-		})
-		if code != 0 {
-			t.Fatalf("expected exit 0, got %d", code)
-		}
-		if strings.Contains(errBuf.String(), "Warning: this endpoint requires") {
-			t.Fatalf("expected NO scope warning with --ignore-scope, got: %s", errBuf.String())
-		}
-	*/
+	var errBuf bytes.Buffer
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = io.Discard
+	app.Err = &errBuf
+	app.In = strings.NewReader("")
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		return newResponse(r, 200, "application/json", `{}`), nil
+	})}
+
+	code := app.Run(context.Background(), []string{
+		"endpoints", "call", "GET", "/{storageZoneName}/",
+		"--param", "storageZoneName=test",
+		"--ignore-scope",
+	})
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d", code)
+	}
+	if strings.Contains(errBuf.String(), "Warning: this endpoint requires") {
+		t.Fatalf("expected NO scope warning with --ignore-scope, got: %s", errBuf.String())
+	}
 }
 
 // TestEndpointsCall_EmptyScope_NoWarn pins CONT-05: an endpoint with no
 // key_scope (e.g., user-defined entries) does not trigger a warning.
 func TestEndpointsCall_EmptyScope_NoWarn(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-04 (key-scope-mismatch)")
-	/*
-		cfgDir := t.TempDir()
-		fixture, _ := os.ReadFile("../contracts/testdata/test_contract.json")
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		_ = os.WriteFile(contractPath, fixture, 0o600)
-		env := map[string]string{
-			"BURROW_CONFIG_DIR":    cfgDir,
-			"BURROW_CONTRACT_PATH": contractPath,
-			"BUNNY_API_KEY":        "account-key",
-		}
+	t.Parallel()
 
-		var errBuf bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = io.Discard
-		app.Err = &errBuf
-		app.In = strings.NewReader("")
-		app.Env = func(k string) string { return env[k] }
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			return newResponse(r, 200, "application/json", `{}`), nil
-		})}
+	cfgDir := t.TempDir()
+	fixture, err := os.ReadFile("../contracts/testdata/test_contract.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
+		t.Fatalf("write contract: %v", err)
+	}
+	env := map[string]string{
+		"BURROW_CONFIG_DIR":    cfgDir,
+		"BURROW_CONTRACT_PATH": contractPath,
+		"BUNNY_API_KEY":        "account-key",
+	}
 
-		// /custom/local/path is the user_defined entry with empty key_scope.
-		code := app.Run(context.Background(), []string{
-			"endpoints", "call", "POST", "/custom/local/path",
-		})
-		if code != 0 {
-			t.Fatalf("expected exit 0, got %d (stderr: %s)", code, errBuf.String())
-		}
-		if strings.Contains(errBuf.String(), "Warning: this endpoint requires") {
-			t.Fatalf("expected NO warning for empty-scope endpoint, got: %s", errBuf.String())
-		}
-	*/
+	var errBuf bytes.Buffer
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = io.Discard
+	app.Err = &errBuf
+	app.In = strings.NewReader("")
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		return newResponse(r, 200, "application/json", `{}`), nil
+	})}
+
+	// /custom/local/path is the user_defined entry with empty key_scope.
+	code := app.Run(context.Background(), []string{
+		"endpoints", "call", "POST", "/custom/local/path",
+	})
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d (stderr: %s)", code, errBuf.String())
+	}
+	if strings.Contains(errBuf.String(), "Warning: this endpoint requires") {
+		t.Fatalf("expected NO warning for empty-scope endpoint, got: %s", errBuf.String())
+	}
 }
 
 // TestEndpointsCall_NoAuth_NoWarn pins CONT-05: --no-auth bypasses the
 // scope check entirely (no credential is being sent, so scope is
 // irrelevant).
 func TestEndpointsCall_NoAuth_NoWarn(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-04 (key-scope-mismatch)")
-	/*
-		cfgDir := t.TempDir()
-		fixture, _ := os.ReadFile("../contracts/testdata/test_contract.json")
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		_ = os.WriteFile(contractPath, fixture, 0o600)
-		env := map[string]string{
-			"BURROW_CONFIG_DIR":    cfgDir,
-			"BURROW_CONTRACT_PATH": contractPath,
-			"BUNNY_API_KEY":        "account-key",
-		}
+	t.Parallel()
 
-		var errBuf bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = io.Discard
-		app.Err = &errBuf
-		app.In = strings.NewReader("")
-		app.Env = func(k string) string { return env[k] }
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			return newResponse(r, 200, "application/json", `{}`), nil
-		})}
+	cfgDir := t.TempDir()
+	fixture, err := os.ReadFile("../contracts/testdata/test_contract.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
+		t.Fatalf("write contract: %v", err)
+	}
+	env := map[string]string{
+		"BURROW_CONFIG_DIR":    cfgDir,
+		"BURROW_CONTRACT_PATH": contractPath,
+		"BUNNY_API_KEY":        "account-key",
+	}
 
-		code := app.Run(context.Background(), []string{
-			"endpoints", "call", "GET", "/{storageZoneName}/",
-			"--param", "storageZoneName=test",
-			"--no-auth",
-		})
-		if code != 0 {
-			t.Fatalf("expected exit 0, got %d (stderr: %s)", code, errBuf.String())
-		}
-		if strings.Contains(errBuf.String(), "Warning: this endpoint requires") {
-			t.Fatalf("expected NO warning with --no-auth, got: %s", errBuf.String())
-		}
-	*/
+	var errBuf bytes.Buffer
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = io.Discard
+	app.Err = &errBuf
+	app.In = strings.NewReader("")
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		return newResponse(r, 200, "application/json", `{}`), nil
+	})}
+
+	code := app.Run(context.Background(), []string{
+		"endpoints", "call", "GET", "/{storageZoneName}/",
+		"--param", "storageZoneName=test",
+		"--no-auth",
+	})
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d (stderr: %s)", code, errBuf.String())
+	}
+	if strings.Contains(errBuf.String(), "Warning: this endpoint requires") {
+		t.Fatalf("expected NO warning with --no-auth, got: %s", errBuf.String())
+	}
 }
 
 // TestEndpointsCall_PerServiceEnv_StreamRoutes pins CONT-06: setting
