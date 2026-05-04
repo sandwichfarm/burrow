@@ -22,7 +22,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [ ] **CONT-02**: The bundled contract is authored from Bunny's official OpenAPI specs (Core, Stream, Shield, Storage, Edge Scripting) — not from HTML scraping — using `burrow contracts import-openapi` against the spec URLs published Jan 2026.
 - [ ] **CONT-03**: Contract loading uses layered resolution: on-disk contract takes precedence; falls back to bundled contract with a one-time stderr notice. `endpoints list` is useful immediately after install with no setup.
 - [ ] **CONT-04**: `burrow contracts sync` *merges* into the existing contract (never replaces). Entries marked `"user_defined": true` are preserved across sync. Conflicts surface as warnings, not silent overwrites.
-- [ ] **CONT-05**: Each bundled contract endpoint carries a `key_scope` annotation (`account` | `storage` | `stream`). When the active credential's scope mismatches the endpoint's scope at call time, `endpoints call` prints a clear stderr warning before the request.
+- [x] **CONT-05**: Each bundled contract endpoint carries a `key_scope` annotation (`account` | `storage` | `stream`). When the active credential's scope mismatches the endpoint's scope at call time, `endpoints call` prints a clear stderr warning before the request.
 - [ ] **CONT-06**: `BURROW_STREAM_BASE_URL` and `BURROW_STORAGE_BASE_URL` env vars (and matching flags) override per-service base URLs independently of the global `BURROW_BASE_URL`, so users can target the right Bunny service without overriding all of them.
 - [ ] **CONT-07**: `burrow doctor` is expanded to: verify connectivity to each Bunny base URL, validate the active contract, report the resolved credential store and warn on plaintext fallback, and report whether the bundled contract is in use vs an on-disk one.
 
@@ -138,7 +138,7 @@ Populated by the roadmapper (2026-05-03).
 | CONT-02 | Phase 2 | Pending |
 | CONT-03 | Phase 2 | Pending |
 | CONT-04 | Phase 2 | Pending |
-| CONT-05 | Phase 2 | Pending |
+| CONT-05 | Phase 2 | Complete |
 | CONT-06 | Phase 2 | Pending |
 | CONT-07 | Phase 2 | Pending |
 | UX-01 | Phase 3 | Pending |

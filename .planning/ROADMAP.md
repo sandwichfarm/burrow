@@ -102,10 +102,10 @@ the license is decided.
 
 **Plans**: 7 plans (4 waves)
 - [x] 02-00-PLAN.md — Wave 0: Test scaffolding + JSON fixtures + stub data files (RED stubs for CONT-01..07/TEST-05/TEST-09)
-- [ ] 02-01-PLAN.md — Wave 1: Embedded bundled contract via //go:embed + maintainer regen pipeline (CONT-01, CONT-02, TEST-05)
+- [x] 02-01-PLAN.md — Wave 1: Embedded bundled contract via //go:embed + maintainer regen pipeline (CONT-01, CONT-02, TEST-05)
 - [ ] 02-02-PLAN.md — Wave 1: Layered contract resolution chain + sync.Once notice (CONT-03)
-- [ ] 02-03-PLAN.md — Wave 1: Endpoint struct extension + Merge function + sync wired to Merge (CONT-04, TEST-09)
-- [ ] 02-04-PLAN.md — Wave 2: Key-scope mismatch warning + --ignore-scope flag + deprecated warning (CONT-05)
+- [x] 02-03-PLAN.md — Wave 1: Endpoint struct extension + Merge function + sync wired to Merge (CONT-04, TEST-09)
+- [x] 02-04-PLAN.md — Wave 2: Key-scope mismatch warning + --ignore-scope flag + deprecated warning (CONT-05)
 - [ ] 02-05-PLAN.md — Wave 2: bunny.BaseURLFor + per-service env vars + endpoints call wiring (CONT-06)
 - [ ] 02-06-PLAN.md — Wave 3: doctor expansion (contract source + scope counts + concurrent connectivity probes + validation) (CONT-07)
 
