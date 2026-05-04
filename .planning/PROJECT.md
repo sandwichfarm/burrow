@@ -54,8 +54,8 @@
 
 **Contract:**
 
-- [ ] Bundle a curated `contracts/contract.json` covering the most-used Bunny.net endpoints (PullZone, Storage Zone, Stream, Statistics, Purge), embedded in the binary so `burrow endpoints list` is useful out of the box
-- [ ] `contracts sync` upgrades the bundled contract in place, preserving any user-added entries
+- ✓ Bundle a curated `contracts/contract.json` covering the most-used Bunny.net endpoints — Validated in Phase 2 (202 endpoints embedded via `//go:embed`; 5 official OpenAPI source specs; PullZone, Storage Zone, Stream, Statistics, Purge, DNS coverage)
+- ✓ `contracts sync` upgrades the bundled contract in place, preserving any user-added entries — Validated in Phase 2 (`Merge` function with `(method, path, base_url)` identity key; user_defined wins; deprecated marker for removed-upstream)
 
 ### Out of Scope
 
@@ -116,4 +116,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-03 — Phase 1 (HTTP Stability + Credential Hardening) complete*
+*Last updated: 2026-05-04 — Phase 2 (Contract Bundling + Key Scope) complete*
