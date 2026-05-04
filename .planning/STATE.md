@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-02-PLAN.md (contract-resolution)
-last_updated: "2026-05-04T11:09:21.698Z"
+stopped_at: Completed 02-06-PLAN.md (doctor-expansion); Phase 2 mechanically complete
+last_updated: "2026-05-04T14:11:00.060Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 15
-  completed_plans: 13
-  percent: 87
+  completed_plans: 15
+  percent: 100
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 02 (Contract Bundling + Key Scope) — EXECUTING
-Plan: 5 of 7
+Plan: 6 of 7
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -64,6 +64,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-contract-bundling-key-scope P01 | 5min | 3 tasks | 3 files |
 | Phase 02-contract-bundling-key-scope P04 | 3min | 2 tasks | 2 files |
 | Phase 02-contract-bundling-key-scope P02 | 5min | 2 tasks | 6 files |
+| Phase 02-contract-bundling-key-scope P06 | 5min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,9 @@ Recent decisions affecting current work:
 - [Phase 02-contract-bundling-key-scope]: Renamed contracts.Source struct to SourceSpec to free 'Source' name for the resolution-chain enum (per plan 02-02 must_haves locked 'type Source string')
 - [Phase 02-contract-bundling-key-scope]: ResolveOpts.NoticeOnce *sync.Once field (vs package-level Reset helper) — tests pass &sync.Once{} per case so the package-level bundledNoticeOnce never leaks across t.Run blocks
 - [Phase 02-contract-bundling-key-scope]: Explicit os.Stat pre-check on flag/env Resolve branches because contracts.Load() returns (Default(), nil) on os.ErrNotExist by design — without the pre-check, missing --contract path would silently return empty contract instead of erroring per CONT-03
+- [Phase 02-contract-bundling-key-scope]: Plan 02-06: probeBaseURLs uses sync.WaitGroup + buffered-channel semaphore (stdlib only, no errgroup); probeMaxInFlight=4, probeTimeout=5s; OK() = status in [200, 500); never sets AccessKey (built via http.NewRequestWithContext directly, NOT bunny.Client.NewRequest)
+- [Phase 02-contract-bundling-key-scope]: Plan 02-06: doctor uses aggregate-report mode (exits 0 even on probe/validation failures); Connectivity section placed AFTER Tools (env-vars → CI notice → Tools → Connectivity); Phase 1 output preserved verbatim — all 3 Phase 1 doctor tests still PASS
+- [Phase 02-contract-bundling-key-scope]: Plan 02-06: per-service env vars (BURROW_STREAM_BASE_URL, BURROW_STORAGE_BASE_URL) reported via bunny.EnvStreamBaseURL/EnvStorageBaseURL constants — no literal-string drift (RESEARCH.md Pitfall 7); Phase 2 mechanically complete (all CONT-01..07, TEST-05, TEST-09 RED tests are GREEN)
 
 ### Pending Todos
 
@@ -118,6 +122,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T11:09:21.695Z
-Stopped at: Completed 02-02-PLAN.md (contract-resolution)
+Last session: 2026-05-04T14:10:42.011Z
+Stopped at: Completed 02-06-PLAN.md (doctor-expansion); Phase 2 mechanically complete
 Resume file: None
