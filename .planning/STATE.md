@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-07-PLAN.md (gap closure)
-last_updated: "2026-05-04T14:40:37.853Z"
+stopped_at: Completed 03-output-formatter-ux-polish 03-00-PLAN.md (Wave 0 RED scaffolding)
+last_updated: "2026-05-04T19:29:54.211Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 16
-  completed_plans: 16
-  percent: 100
+  total_plans: 25
+  completed_plans: 17
+  percent: 68
 ---
 
 # Project State
@@ -21,12 +21,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-03)
 
 **Core value:** A trustworthy, scriptable Bunny.net CLI that anyone can install in one command and use safely in CI.
-**Current focus:** Phase 02 — Contract Bundling + Key Scope
+**Current focus:** Phase 03 — Output Formatter + UX Polish
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
+Phase: 03 (Output Formatter + UX Polish) — EXECUTING
+Plan: 2 of 9
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -66,6 +66,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-contract-bundling-key-scope P02 | 5min | 2 tasks | 6 files |
 | Phase 02-contract-bundling-key-scope P06 | 5min | 3 tasks | 4 files |
 | Phase 02 P07 | 5min | 3 tasks | 3 files |
+| Phase 03-output-formatter-ux-polish P00 | 6min | 3 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,9 @@ Recent decisions affecting current work:
 - [Phase 02-contract-bundling-key-scope]: Plan 02-06: doctor uses aggregate-report mode (exits 0 even on probe/validation failures); Connectivity section placed AFTER Tools (env-vars → CI notice → Tools → Connectivity); Phase 1 output preserved verbatim — all 3 Phase 1 doctor tests still PASS
 - [Phase 02-contract-bundling-key-scope]: Plan 02-06: per-service env vars (BURROW_STREAM_BASE_URL, BURROW_STORAGE_BASE_URL) reported via bunny.EnvStreamBaseURL/EnvStorageBaseURL constants — no literal-string drift (RESEARCH.md Pitfall 7); Phase 2 mechanically complete (all CONT-01..07, TEST-05, TEST-09 RED tests are GREEN)
 - [Phase 02]: Plan 02-07: Closed Phase 2 user-visible gap by wiring 5 contracts.Load callsites in endpoints list/resolve/call and contracts show/validate to contracts.Resolve. Read-command flag defaults changed to '' so the env -> config -> bundled chain is preserved. Sync/init/import-openapi keep Load (write-path).
+- [Phase 03-output-formatter-ux-polish]: Used Approach B (t.Skip + godoc-as-active-code) for 72 Phase 3 RED stubs to keep go build ./... clean throughout the phase
+- [Phase 03-output-formatter-ux-polish]: Pinned gopkg.in/yaml.v3 v3.0.1 as TEST-ONLY dep — kept alive by yaml_test.go import; verified zero non-test imports via grep invariant
+- [Phase 03-output-formatter-ux-polish]: Single placeholder file per package (format.go + phase3_placeholders.go) declaring all Phase 3 symbols so test files compile against locked interfaces today
 
 ### Pending Todos
 
@@ -124,6 +128,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T14:33:58.659Z
-Stopped at: Completed 02-07-PLAN.md (gap closure)
+Last session: 2026-05-04T19:29:54.208Z
+Stopped at: Completed 03-output-formatter-ux-polish 03-00-PLAN.md (Wave 0 RED scaffolding)
 Resume file: None
