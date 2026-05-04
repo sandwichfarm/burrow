@@ -1,6 +1,6 @@
 // Phase 3 placeholder declarations — Approach B (godoc-as-active-code).
 // Real implementations land in:
-//   - DebugTransport / redactHeaders → 03-05
+//   - DebugTransport / redactHeaders → 03-05 (LANDED — see debug.go)
 //   - DoctorReport (and sub-structs)  → 03-08
 //   - versionCommand                  → 03-06
 //
@@ -11,36 +11,8 @@
 package burrow
 
 import (
-	"io"
-	"net/http"
-
 	"github.com/sandwich/burrow/internal/cli"
 )
-
-// DebugTransport wraps an http.RoundTripper and (in 03-05) logs each
-// request/response pair to W with auth headers redacted. The body is
-// never read or logged. This stub forwards transparently.
-type DebugTransport struct {
-	Base http.RoundTripper
-	W    io.Writer
-}
-
-// RoundTrip forwards to Base (or http.DefaultTransport if unset). The
-// 03-05 implementation will print "DEBUG > METHOD URL" + redacted headers
-// to W before calling Base, then "DEBUG < STATUS" + headers + body byte
-// count after. Body content is NOT read.
-func (d *DebugTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	if d.Base == nil {
-		return http.DefaultTransport.RoundTrip(req)
-	}
-	return d.Base.RoundTrip(req)
-} // PLAN_3-05: redaction not yet implemented
-
-// redactHeaders masks values for AccessKey, Authorization, Cookie,
-// X-Api-Key, ApiKey, Api-Key, secret, token, password (case-insensitive)
-// and passes through unrelated headers. The 03-05 implementation uses a
-// case-insensitive regex; this stub returns the input unchanged.
-func redactHeaders(h http.Header) http.Header { return h } // PLAN_3-05: implementation pending
 
 // DoctorReport is the structured payload doctor emits when --output
 // json|yaml is set (UX-02 / Q10 RESEARCH). All sub-structs use snake_case

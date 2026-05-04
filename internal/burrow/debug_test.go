@@ -51,8 +51,11 @@ func TestDebugTransport_RedactsAccessKey(t *testing.T) {
 	if strings.Contains(out, "secret123") {
 		t.Fatalf("AccessKey value leaked:\n%s", out)
 	}
-	if !strings.Contains(out, "AccessKey: [REDACTED]") {
-		t.Fatalf("expected redaction marker:\n%s", out)
+	// Go's net/http canonicalizes header names on Set: "AccessKey" is
+	// stored under the canonical form "Accesskey". Either casing is
+	// acceptable in debug output as long as the value is redacted.
+	if !strings.Contains(strings.ToLower(out), "accesskey: [redacted]") {
+		t.Fatalf("expected AccessKey redaction marker:\n%s", out)
 	}
 }
 
@@ -230,17 +233,30 @@ func TestRedactHeaders_PatternList(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			out := redactHeaders(tt.input)
+			// Raw map access — redactHeaders preserves the caller's key
+			// casing exactly (no canonicalization), so a test using
+			// non-canonical keys like "COOKIE" must look them up raw.
 			for _, k := range tt.mask {
-				if got := out.Get(k); got != "[REDACTED]" {
-					t.Errorf("expected %q redacted, got %q", k, got)
+				vs, ok := out[k]
+				if !ok || len(vs) == 0 {
+					t.Errorf("expected redacted entry for %q, got missing", k)
+					continue
+				}
+				if vs[0] != "[REDACTED]" {
+					t.Errorf("expected %q redacted, got %q", k, vs[0])
 				}
 			}
 			for _, k := range tt.keep {
-				if out.Get(k) == "[REDACTED]" {
+				vs, ok := out[k]
+				if !ok || len(vs) == 0 {
+					t.Errorf("expected passthrough entry for %q, got missing", k)
+					continue
+				}
+				if vs[0] == "[REDACTED]" {
 					t.Errorf("unexpected redaction of %q", k)
 				}
 				// passthrough preserves original value
-				if got, want := out.Get(k), tt.input.Get(k); got != want {
+				if got, want := vs[0], tt.input[k][0]; got != want {
 					t.Errorf("%q passthrough: got %q want %q", k, got, want)
 				}
 			}
