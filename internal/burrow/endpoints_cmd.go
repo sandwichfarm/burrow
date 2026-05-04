@@ -199,44 +199,40 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 					if err != nil {
 						return err
 					}
-					effectiveBaseURL := cfg.BaseURL
-					explicitBaseURL := false
-					if v := strings.TrimSpace(a.Env("BURROW_BASE_URL")); v != "" {
-						effectiveBaseURL = v
-						explicitBaseURL = true
+
+					// Phase 2 CONT-06: unconditional contract scan. We need the
+					// matched endpoint for (a) base-URL resolution via
+					// bunny.BaseURLFor and (b) scope/deprecated warnings (added
+					// in 02-04). Earlier --base-url gating was removed: BaseURLFor
+					// itself honors flagBaseURL as the highest-precedence input,
+					// so a single scan covers both concerns cleanly.
+					var matchedEndpoint *contracts.Endpoint
+					contract, err := contracts.Load(callContractPath)
+					if err != nil {
+						return err
 					}
-					if strings.TrimSpace(callBaseURL) != "" {
-						effectiveBaseURL = callBaseURL
-						explicitBaseURL = true
+					if err := contracts.Validate(contract); err != nil {
+						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
+					}
+					for i, e := range contract.Endpoints {
+						if strings.ToUpper(strings.TrimSpace(e.Method)) != method {
+							continue
+						}
+						if e.Path != pathTemplate {
+							continue
+						}
+						matchedEndpoint = &contract.Endpoints[i]
+						break
 					}
 
-					// Phase 2 CONT-05: matchedEndpoint stays nil if no contract scan
-					// runs (e.g., --base-url was set), or if no endpoint matched. The
-					// scope/deprecated warning logic below is skipped in those cases.
-					// 02-05 will unify this scan when wiring BaseURLFor.
-					var matchedEndpoint *contracts.Endpoint
-					if !explicitBaseURL {
-						contract, err := contracts.Load(callContractPath)
-						if err != nil {
-							return err
-						}
-						if err := contracts.Validate(contract); err != nil {
-							return cli.ExitCodeError{Code: cli.ExitError, Err: err}
-						}
-						for i, e := range contract.Endpoints {
-							if strings.ToUpper(strings.TrimSpace(e.Method)) != method {
-								continue
-							}
-							if e.Path != pathTemplate {
-								continue
-							}
-							matchedEndpoint = &contract.Endpoints[i]
-							if strings.TrimSpace(e.BaseURL) != "" {
-								effectiveBaseURL = strings.TrimSpace(e.BaseURL)
-							}
-							break
-						}
+					// Resolve effective base URL via bunny.BaseURLFor (CONT-06
+					// 5-step precedence chain). Empty Endpoint{} when no
+					// matched endpoint — falls through to global/config/default.
+					var ep contracts.Endpoint
+					if matchedEndpoint != nil {
+						ep = *matchedEndpoint
 					}
+					effectiveBaseURL := bunny.BaseURLFor(callBaseURL, ep, a.Env, cfg.BaseURL)
 
 					body, contentType, err := buildRequestBody(a.In, callJSONBody, callBodyFile, callBodyStdin)
 					if err != nil {
