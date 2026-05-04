@@ -74,7 +74,7 @@ Each task was committed atomically:
 1. **Task 0-1: Create offline completion test fixture** — `ccedf04` (test)
 2. **Task 0-2: Write RED test stubs for completion subcommand surface** — `9680129` (test)
 
-**Plan metadata:** `<final-commit-hash>` (docs: complete plan)
+**Plan metadata:** `aebeff7` (docs: complete plan)
 
 ## Files Created/Modified
 
