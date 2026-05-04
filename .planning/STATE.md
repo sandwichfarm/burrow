@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 04-00-PLAN.md (Wave 0: 9 RED stubs + 5-endpoint completion fixture)"
-last_updated: "2026-05-04T22:01:52.862Z"
+stopped_at: "Completed 04-01-PLAN.md (Wave 2: Hidden field + 4 //go:embed templates + completion/__complete subcommands; 9 RED→GREEN)"
+last_updated: "2026-05-04T22:10:41.678Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 28
-  completed_plans: 26
-  percent: 93
+  completed_plans: 27
+  percent: 96
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 04 (Shell Completions) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -77,6 +77,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-output-formatter-ux-polish P07 | 4min | 2 tasks | 10 files |
 | Phase 03-output-formatter-ux-polish P08 | 13min | 3 tasks | 8 files |
 | Phase 04-shell-completions P00 | 2min | 2 tasks | 2 files |
+| Phase 04-shell-completions P01 | 4min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -147,6 +148,11 @@ Recent decisions affecting current work:
 - [Phase 04-shell-completions]: Plan 04-00: Approach B (t.Skip + godoc-as-active-code) used for 9 Phase 4 RED stubs — same precedent as 02-00 / 03-00. Build & test stay GREEN through Wave 0; Wave 1 has a mechanical RED→GREEN target.
 - [Phase 04-shell-completions]: Plan 04-00: completion_test_contract.json is hand-authored (5 endpoints exactly: 3 with {param} placeholders, 1 each scope). Minimal shape (method/path/key_scope only) forces __complete endpoints to read only Endpoint.Path.
 - [Phase 04-shell-completions]: Plan 04-00: completion_cmd_test.go imports only the testing package — godoc bodies (referencing context/strings/http/filepath/sync) document Wave 1 imports without committing today; avoids unused-import build breaks if Wave 1 reshapes helpers.
+- [Phase 04-shell-completions]: Plan 04-01: cli.Command.Hidden field as render-only filter (printRootHelp grouped+Other) — routing untouched; subcommand-level help suppression deferred to future plan if needed (D-07 minimum)
+- [Phase 04-shell-completions]: Plan 04-01: panicTransport http.RoundTripper test seam proves D-06 offline-by-construction without elaborate Store stubbing — App.HTTP swap is sufficient because handler must never call a.HTTP.Do or deps.Creds.ResolveAPIKey
+- [Phase 04-shell-completions]: Plan 04-01: caller-private &sync.Once{} + Stderr=io.Discard on every contracts.Resolve call from completion handler — defense-in-depth ensuring D-04 holds even if a future Resolve change adds a new notice path
+- [Phase 04-shell-completions]: Plan 04-01: alphabetical sort of __complete endpoints output via sort.Strings — stable across runs, helps users browse, no perceptible cost on 202 strings
+- [Phase 04-shell-completions]: Plan 04-01: PowerShell template subcommand+flag only (no __complete endpoints invocation) — D-08 enforced by literal !strings.Contains in TestCompletion_PowerShellScriptEmitted; bash/zsh/fish wire dynamic paths
 
 ### Pending Todos
 
@@ -161,6 +167,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T22:01:43.211Z
-Stopped at: Completed 04-00-PLAN.md (Wave 0: 9 RED stubs + 5-endpoint completion fixture)
+Last session: 2026-05-04T22:10:41.675Z
+Stopped at: Completed 04-01-PLAN.md (Wave 2: Hidden field + 4 //go:embed templates + completion/__complete subcommands; 9 RED→GREEN)
 Resume file: None

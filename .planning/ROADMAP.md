@@ -148,7 +148,7 @@ the license is decided.
 
 **Plans**: 3 plans (3 waves)
 - [x] 04-00-PLAN.md — Wave 1: RED test scaffolding + offline contract fixture (COMP-01..03, TEST-08 stubs)
-- [ ] 04-01-PLAN.md — Wave 2: cli.Hidden field + 4 embedded shell templates + completionCommand + hidden __complete endpoints (COMP-01, COMP-02)
+- [x] 04-01-PLAN.md — Wave 2: cli.Hidden field + 4 embedded shell templates + completionCommand + hidden __complete endpoints (COMP-01, COMP-02)
 - [ ] 04-02-PLAN.md — Wave 3: Linux-only unshare -rn offline-latency test + goreleaser smoke-test docs (COMP-03, TEST-08)
 
 **Risk**: goreleaser's `generate_completions_from_executable: true` compatibility with burrow's hand-rolled (non-Cobra) completion subcommand needs a test run during this phase before committing to the Homebrew Casks config.
