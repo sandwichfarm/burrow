@@ -44,6 +44,7 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 	var callHeaders stringList
 	var callParams stringList
 	var callQuery stringList
+	var callIgnoreScope bool
 
 	return &cli.Command{
 		Name:    "endpoints",
@@ -182,6 +183,7 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 					fs.Var(&callHeaders, "header", "Extra header (repeatable), e.g. --header 'Accept: application/json'")
 					fs.Var(&callParams, "param", "Path param for templates like /x/{id} (repeatable), e.g. --param id=123")
 					fs.Var(&callQuery, "query", "Query param (repeatable), e.g. --query limit=100")
+					fs.BoolVar(&callIgnoreScope, "ignore-scope", false, "Suppress the key-scope mismatch warning before the request")
 				},
 				Run: func(ctx context.Context, args []string) error {
 					if len(args) != 2 {
@@ -208,6 +210,11 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 						explicitBaseURL = true
 					}
 
+					// Phase 2 CONT-05: matchedEndpoint stays nil if no contract scan
+					// runs (e.g., --base-url was set), or if no endpoint matched. The
+					// scope/deprecated warning logic below is skipped in those cases.
+					// 02-05 will unify this scan when wiring BaseURLFor.
+					var matchedEndpoint *contracts.Endpoint
 					if !explicitBaseURL {
 						contract, err := contracts.Load(callContractPath)
 						if err != nil {
@@ -216,13 +223,14 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 						if err := contracts.Validate(contract); err != nil {
 							return cli.ExitCodeError{Code: cli.ExitError, Err: err}
 						}
-						for _, e := range contract.Endpoints {
+						for i, e := range contract.Endpoints {
 							if strings.ToUpper(strings.TrimSpace(e.Method)) != method {
 								continue
 							}
 							if e.Path != pathTemplate {
 								continue
 							}
+							matchedEndpoint = &contract.Endpoints[i]
 							if strings.TrimSpace(e.BaseURL) != "" {
 								effectiveBaseURL = strings.TrimSpace(e.BaseURL)
 							}
@@ -289,6 +297,33 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 					}
 					if contentType != "" && req.Header.Get("Content-Type") == "" {
 						req.Header.Set("Content-Type", contentType)
+					}
+
+					// Phase 2 CONT-05: pre-dispatch warnings.
+					// Per RESEARCH.md "Key-Scope Mismatch Detection": v1 has only one
+					// credential (account key). Treat the active credential as scope
+					// "account" by default and warn when the matched endpoint expects
+					// a different scope. Empty scope = unknown = no warning.
+					if matchedEndpoint != nil {
+						if !callNoAuth && !callIgnoreScope {
+							scope := strings.TrimSpace(matchedEndpoint.KeyScope)
+							if scope != "" && scope != "account" {
+								_, _ = fmt.Fprintf(a.Err,
+									"Warning: this endpoint requires a `%s` credential, but burrow's active credential is your Bunny account API key. The request will likely fail with 401.\n",
+									scope)
+								_, _ = fmt.Fprintln(a.Err, "See https://docs.bunny.net/reference/storage-api for storage zone passwords.")
+								_, _ = fmt.Fprintln(a.Err, "Use --ignore-scope to suppress this warning.")
+							}
+						}
+						// Deprecated warning fires regardless of scope/auth flags;
+						// --ignore-scope is scope-only and does NOT suppress this.
+						if matchedEndpoint.Deprecated {
+							reason := strings.TrimSpace(matchedEndpoint.DeprecatedReason)
+							if reason == "" {
+								reason = "no reason given"
+							}
+							_, _ = fmt.Fprintf(a.Err, "Warning: endpoint %s %s is marked deprecated (%s).\n", method, pathTemplate, reason)
+						}
 					}
 
 					if callVerbose {
