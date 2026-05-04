@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-05-04T19:49:50.540Z"
+stopped_at: Completed 03-04-PLAN.md
+last_updated: "2026-05-04T19:57:20.320Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 25
-  completed_plans: 20
-  percent: 80
+  completed_plans: 22
+  percent: 88
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 03 (Output Formatter + UX Polish) — EXECUTING
-Plan: 4 of 9
+Plan: 5 of 9
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -70,6 +70,8 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-output-formatter-ux-polish P01 | 4min | 3 tasks | 10 files |
 | Phase 03 P02 | 8m14s | 1 tasks | 2 files |
 | Phase 03-output-formatter-ux-polish P03 | 7min | 2 tasks | 5 files |
+| Phase 03-output-formatter-ux-polish P05 | 4min | 1 tasks | 3 files |
+| Phase 03 P04 | 3min | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -123,6 +125,11 @@ Recent decisions affecting current work:
 - [Phase 03-output-formatter-ux-polish]: yaml/table skeleton structs return package-private not-implemented sentinels (errYAMLNotImplemented, errTableNotImplemented) instead of panicking; misuse fails loudly without taking the process down
 - [Phase 03]: Context-sensitive needsQuoting: : and # ambiguity per YAML 1.2 spec rules (URLs stay plain) — single deviation from RESEARCH Pattern 3 reference code
 - [Phase 03]: JSON round-trip pre-pass as canonical normalizer for YAML emitter (yaml.go) and table reflection fallback (03-03) — same idiom for any future format
+- [Phase 03-output-formatter-ux-polish]: DebugTransport AccessKey check uses strings.EqualFold (not exact-case) to handle Go's net/http canonicalization that turns Set('AccessKey',...) into 'Accesskey' — strict-case match would silently leak the production AccessKey value via --debug.
+- [Phase 03-output-formatter-ux-polish]: DebugTransport sits OUTERMOST in the middleware stack so each retry attempt logs separately (RESEARCH Pattern 7); composition is App.Run's responsibility (lands in 03-08).
+- [Phase 03]: ColorEnabled three-gate order: --no-color flag → NO_COLOR env (presence-not-value, no-color.org) → IsTTY (via os.File.Stat().Mode()&os.ModeCharDevice). Stdlib-only, no golang.org/x/term.
+- [Phase 03]: Use os.Pipe() write end (not /dev/null) as deterministic non-TTY *os.File in TTY-detection tests. /dev/null IS a character device on Linux so ModeCharDevice is set; pipes are FIFOs and reliably fail the check.
+- [Phase 03]: Structured-formats-never-colored regression test in color_test.go iterates json|yaml|tsv and asserts !bytes.Contains(output, []byte{0x1b}). Locks UX-06's CONTEXT lock as a runtime invariant rather than convention.
 
 ### Pending Todos
 
@@ -137,6 +144,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T19:49:50.537Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-05-04T19:57:06.555Z
+Stopped at: Completed 03-04-PLAN.md
 Resume file: None
