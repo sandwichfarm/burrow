@@ -1,46 +1,47 @@
 // Package format provides output formatters (json, yaml, table, tsv) for
-// burrow's read commands. This file is the Phase 3 Wave 0 placeholder
-// (Approach B — godoc-as-active-code). Real implementations land in:
-//   - jsonFormatter   → 03-01
+// burrow's read commands. Real implementations land across plans 03-01..03-04:
+//   - jsonFormatter   → 03-01 (this plan)
+//   - tsvFormatter    → 03-01 (this plan)
 //   - yamlFormatter   → 03-02
 //   - tableFormatter  → 03-03
-//   - tsvFormatter    → 03-01
 //   - color helpers   → 03-04
 package format
 
-import "io"
+import (
+	"errors"
+	"fmt"
+	"io"
+)
 
 // Formatter writes structured data to w. Implementations must produce
-// deterministic output for the same input across invocations.
+// deterministic output for the same input across invocations and must be
+// safe to call concurrently on independent Formatter values.
 type Formatter interface {
 	Format(w io.Writer, data any) error
 }
 
-// For returns a Formatter for the given name. Unknown names return an
-// error matching ErrUnknownFormat. Empty name returns an error mentioning
-// "empty name". This stub returns (nil, nil) so the package compiles;
-// 03-01 lands the real factory.
-func For(name string) (Formatter, error) { _ = name; return nil, nil } // PLAN_3-01: implementation pending
+// ErrUnknownFormat is returned by For when the name is not recognized.
+// Callers can check it with errors.Is.
+var ErrUnknownFormat = errors.New("format: unknown format")
 
-// Tabler is implemented by types that want to control their table
-// representation. Slices of Tabler get the rich path; everything else
-// falls back to JSON-roundtrip reflection in 03-03.
-type Tabler interface {
-	Headers() []string
-	Row() []string
+// For returns a Formatter for the given name. Recognized names are
+// "json", "yaml", "table", and "tsv". An empty name returns an error
+// containing "empty name"; an unrecognized name returns an error
+// wrapping ErrUnknownFormat with the offending value and the supported
+// list.
+func For(name string) (Formatter, error) {
+	switch name {
+	case "json":
+		return jsonFormatter{}, nil
+	case "yaml":
+		return yamlFormatter{}, nil
+	case "table":
+		return tableFormatter{}, nil
+	case "tsv":
+		return tsvFormatter{}, nil
+	case "":
+		return nil, fmt.Errorf("format: empty name")
+	default:
+		return nil, fmt.Errorf("%w %q (supported: json, yaml, table, tsv)", ErrUnknownFormat, name)
+	}
 }
-
-// IsTTY reports whether w is a terminal. The Wave 2 implementation will
-// inspect *os.File mode bits; this stub always returns false so callers
-// compile against the symbol.
-func IsTTY(w io.Writer) bool { _ = w; return false } // PLAN_3-04: implementation pending
-
-// ColorEnabled returns true when color escapes should be emitted. The
-// Wave 2 implementation gates on TTY + NO_COLOR env + --no-color flag;
-// this stub always returns false.
-func ColorEnabled(w io.Writer, env func(string) string, noColorFlag bool) bool {
-	_ = w
-	_ = env
-	_ = noColorFlag
-	return false
-} // PLAN_3-04: implementation pending
