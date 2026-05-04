@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "endpoints": [
+    {"method": "GET", "path": "/pullzone", "base_url": "https://api.bunny.net", "key_scope": "account", "user_defined": true, "description": "USER-DEFINED — must survive sync verbatim"}
+  ]
+}

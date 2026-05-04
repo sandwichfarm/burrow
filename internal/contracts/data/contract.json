@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "endpoints": [
+    {"method": "GET", "path": "/pullzone", "base_url": "https://api.bunny.net", "key_scope": "account", "description": "STUB — replace via maintainer regen pipeline in 02-01"},
+    {"method": "GET", "path": "/{storageZoneName}/{path}/{fileName}", "base_url": "https://storage.bunnycdn.com", "key_scope": "storage", "description": "STUB — replace via maintainer regen pipeline in 02-01"}
+  ]
+}

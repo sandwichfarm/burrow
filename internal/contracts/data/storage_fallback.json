@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "endpoints": [
+    {"method": "GET",    "path": "/{storageZoneName}/{path}/{fileName}", "base_url": "https://storage.bunnycdn.com", "key_scope": "storage", "description": "Download file"},
+    {"method": "PUT",    "path": "/{storageZoneName}/{path}/{fileName}", "base_url": "https://storage.bunnycdn.com", "key_scope": "storage", "description": "Upload file (Checksum header optional, SHA256 hex uppercase)"},
+    {"method": "DELETE", "path": "/{storageZoneName}/{path}/{fileName}", "base_url": "https://storage.bunnycdn.com", "key_scope": "storage", "description": "Delete file"},
+    {"method": "GET",    "path": "/{storageZoneName}/{path}/",            "base_url": "https://storage.bunnycdn.com", "key_scope": "storage", "description": "List directory"}
+  ]
+}

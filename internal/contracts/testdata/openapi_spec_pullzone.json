@@ -1,0 +1,14 @@
+{
+  "openapi": "3.0.0",
+  "info": {"title": "PullZone", "version": "1.0.0"},
+  "servers": [{"url": "https://api.bunny.net"}],
+  "paths": {
+    "/pullzone": {
+      "get":  {"operationId": "listPullZones", "summary": "List PullZones"},
+      "post": {"operationId": "createPullZone", "summary": "Create a PullZone"}
+    },
+    "/pullzone/{id}": {
+      "delete": {"operationId": "deletePullZone", "summary": "Delete a PullZone"}
+    }
+  }
+}

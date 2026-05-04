@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "endpoints": [
+    {"method": "GET", "path": "/pullzone", "base_url": "https://api.bunny.net", "key_scope": "account", "description": "List PullZones"},
+    {"method": "GET", "path": "/{storageZoneName}/", "base_url": "https://storage.bunnycdn.com", "key_scope": "storage", "description": "List directory"},
+    {"method": "GET", "path": "/library/{libraryId}/videos", "base_url": "https://video.bunnycdn.com", "key_scope": "stream", "description": "List videos"},
+    {"method": "POST", "path": "/custom/local/path", "base_url": "https://api.bunny.net", "user_defined": true, "description": "User-added endpoint with no key_scope"}
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "endpoints": [
+    {"method": "GET", "path": "/legacy/endpoint", "base_url": "https://api.bunny.net", "key_scope": "account", "deprecated": true, "deprecated_reason": "removed upstream during prior sync", "description": "Old endpoint"}
+  ]
+}
