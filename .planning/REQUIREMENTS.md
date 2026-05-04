@@ -33,7 +33,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [ ] **UX-03**: When `--output json` is set, stdout contains exactly one valid JSON document; all logs, warnings, and progress go to stderr. Verified by a CI test that pipes every read command through `json.Valid`.
 - [ ] **UX-04**: `burrow version` prints a human-readable line; `burrow version --json` emits structured `{version, commit, date, go_version}` for scripts and CI version-match assertions.
 - [ ] **UX-05**: A global `--debug` flag prints request/response metadata to stderr with the `AccessKey` header value redacted. `--debug` never alters stdout in `--output json` mode.
-- [ ] **UX-06**: `NO_COLOR` env var (per `no-color.org`) and a `--no-color` flag suppress all ANSI escapes in human-readable output. `--output json|yaml|tsv` is always color-free regardless.
+- [x] **UX-06**: `NO_COLOR` env var (per `no-color.org`) and a `--no-color` flag suppress all ANSI escapes in human-readable output. `--output json|yaml|tsv` is always color-free regardless.
 - [ ] **UX-07**: Every command's `--help` includes at least one concrete example invocation. Top-level `burrow --help` lists subcommands grouped by area (auth, api, endpoints, contracts, scrape, config, doctor, completion, version).
 
 ### Completions — Shell-Native and Offline-Only
@@ -146,7 +146,7 @@ Populated by the roadmapper (2026-05-03).
 | UX-03 | Phase 3 | Pending |
 | UX-04 | Phase 3 | Pending |
 | UX-05 | Phase 3 | Pending |
-| UX-06 | Phase 3 | Pending |
+| UX-06 | Phase 3 | Complete |
 | UX-07 | Phase 3 | Pending |
 | COMP-01 | Phase 4 | Pending |
 | COMP-02 | Phase 4 | Pending |
