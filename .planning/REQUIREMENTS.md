@@ -20,7 +20,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 
 - [ ] **CONT-01**: A curated `internal/contracts/data/contract.json` is embedded in the binary via `go:embed` and covers the major Bunny.net surface: PullZone, Storage Zone, Stream, Statistics, Purge, and DNS.
 - [ ] **CONT-02**: The bundled contract is authored from Bunny's official OpenAPI specs (Core, Stream, Shield, Storage, Edge Scripting) — not from HTML scraping — using `burrow contracts import-openapi` against the spec URLs published Jan 2026.
-- [ ] **CONT-03**: Contract loading uses layered resolution: on-disk contract takes precedence; falls back to bundled contract with a one-time stderr notice. `endpoints list` is useful immediately after install with no setup.
+- [x] **CONT-03**: Contract loading uses layered resolution: on-disk contract takes precedence; falls back to bundled contract with a one-time stderr notice. `endpoints list` is useful immediately after install with no setup.
 - [ ] **CONT-04**: `burrow contracts sync` *merges* into the existing contract (never replaces). Entries marked `"user_defined": true` are preserved across sync. Conflicts surface as warnings, not silent overwrites.
 - [x] **CONT-05**: Each bundled contract endpoint carries a `key_scope` annotation (`account` | `storage` | `stream`). When the active credential's scope mismatches the endpoint's scope at call time, `endpoints call` prints a clear stderr warning before the request.
 - [ ] **CONT-06**: `BURROW_STREAM_BASE_URL` and `BURROW_STORAGE_BASE_URL` env vars (and matching flags) override per-service base URLs independently of the global `BURROW_BASE_URL`, so users can target the right Bunny service without overriding all of them.
@@ -136,7 +136,7 @@ Populated by the roadmapper (2026-05-03).
 | STAB-06 | Phase 1 | Complete |
 | CONT-01 | Phase 2 | Pending |
 | CONT-02 | Phase 2 | Pending |
-| CONT-03 | Phase 2 | Pending |
+| CONT-03 | Phase 2 | Complete |
 | CONT-04 | Phase 2 | Pending |
 | CONT-05 | Phase 2 | Complete |
 | CONT-06 | Phase 2 | Pending |

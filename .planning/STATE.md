@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-04-PLAN.md (key-scope-mismatch warnings)
-last_updated: "2026-05-04T11:06:55.313Z"
+stopped_at: Completed 02-02-PLAN.md (contract-resolution)
+last_updated: "2026-05-04T11:09:21.698Z"
 last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 15
-  completed_plans: 12
-  percent: 80
+  completed_plans: 13
+  percent: 87
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 02 (Contract Bundling + Key Scope) — EXECUTING
-Plan: 4 of 7
+Plan: 5 of 7
 Status: Ready to execute
 Last activity: 2026-05-04
 
@@ -63,6 +63,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-contract-bundling-key-scope P00 | 6min | 3 tasks | 15 files |
 | Phase 02-contract-bundling-key-scope P01 | 5min | 3 tasks | 3 files |
 | Phase 02-contract-bundling-key-scope P04 | 3min | 2 tasks | 2 files |
+| Phase 02-contract-bundling-key-scope P02 | 5min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -100,6 +101,9 @@ Recent decisions affecting current work:
 - [Phase 02-contract-bundling-key-scope]: Plan 02-00: doctor RED stubs use substring assertions (host names, 'ok', 'fail') rather than exact phrasing so 02-06 implementer picks final wording while contract stays pinned
 - [Phase 02-contract-bundling-key-scope]: 02-01: Live Storage spec used (4 ops); storage_fallback.json not exercised. All 5 Source URLs are canonical (rewrote file:/tmp/... to canonical spec URLs to fix CONT-02 traceability gap in import-openapi --file).
 - [Phase 02-contract-bundling-key-scope]: 02-04: --ignore-scope flag suppresses scope warning only; deprecated warning fires regardless and is not suppressible (hard signal). Lean approach — did not refactor !explicitBaseURL gate; 02-05 owns BaseURLFor unification.
+- [Phase 02-contract-bundling-key-scope]: Renamed contracts.Source struct to SourceSpec to free 'Source' name for the resolution-chain enum (per plan 02-02 must_haves locked 'type Source string')
+- [Phase 02-contract-bundling-key-scope]: ResolveOpts.NoticeOnce *sync.Once field (vs package-level Reset helper) — tests pass &sync.Once{} per case so the package-level bundledNoticeOnce never leaks across t.Run blocks
+- [Phase 02-contract-bundling-key-scope]: Explicit os.Stat pre-check on flag/env Resolve branches because contracts.Load() returns (Default(), nil) on os.ErrNotExist by design — without the pre-check, missing --contract path would silently return empty contract instead of erroring per CONT-03
 
 ### Pending Todos
 
@@ -114,6 +118,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T11:06:55.310Z
-Stopped at: Completed 02-04-PLAN.md (key-scope-mismatch warnings)
+Last session: 2026-05-04T11:09:21.695Z
+Stopped at: Completed 02-02-PLAN.md (contract-resolution)
 Resume file: None
