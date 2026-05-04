@@ -49,7 +49,7 @@
 **UX polish for first-class CLI feel:**
 
 - ✓ `--output json|yaml|table|tsv` across read commands — Validated in Phase 3 (Formatter interface + 4 emitters; stdlib-only with custom YAML)
-- [ ] Shell completions for bash, zsh, and fish — contract-driven where it makes sense (auto-complete known endpoint paths)
+- ✓ Shell completions for bash, zsh, fish, and PowerShell — Validated in Phase 4 (`burrow completion <shell>` + hidden `__complete endpoints` callback; offline-by-construction; <200ms in network-isolated test)
 - ✓ Improved `--help` with concrete examples per command — Validated in Phase 3 (Examples field on cli.Command, populated for every command, grouped root help). Manpages deferred to Phase 5 (REL-07)
 
 **Contract:**
@@ -116,4 +116,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-04 — Phase 3 (Output Formatter + UX Polish) complete*
+*Last updated: 2026-05-04 — Phase 4 (Shell Completions) complete*
