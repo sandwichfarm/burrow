@@ -90,6 +90,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		contractsCommand(a, deps),
 		endpointsCommand(a, deps),
 		scrapeCommand(a, deps),
+		versionCommand(a),
 	}
 
 	r.ExtraHelp = func(w io.Writer) {
