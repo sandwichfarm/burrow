@@ -126,6 +126,8 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		endpointsCommand(a, deps),
 		scrapeCommand(a, deps),
 		versionCommand(a),
+		completionCommand(a),
+		internalCompleteCommand(a, deps),
 	}
 
 	r.ExtraHelp = func(w io.Writer) {

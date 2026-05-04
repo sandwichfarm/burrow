@@ -58,6 +58,8 @@ func commandTreeForApp(a *App) []*cli.Command {
 		endpointsCommand(a, deps),
 		scrapeCommand(a, deps),
 		versionCommand(a),
+		completionCommand(a),
+		internalCompleteCommand(a, deps),
 	}
 }
 
