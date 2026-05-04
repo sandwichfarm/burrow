@@ -39,6 +39,16 @@ type App struct {
 	UserConfigDir func() (string, error)
 	Exec          executil.Runner
 	HTTP          *http.Client
+
+	// Debug is set when the global --debug flag is present. App.Run
+	// re-wraps App.HTTP.Transport with DebugTransport (outermost) so each
+	// on-the-wire attempt logs to App.Err. Set by extractGlobalFlags.
+	Debug bool
+	// NoColor is set when the global --no-color flag is present. Read by
+	// read commands when constructing the table formatter to suppress
+	// ANSI bold on header rows regardless of TTY state. Set by
+	// extractGlobalFlags.
+	NoColor bool
 }
 
 func NewApp(build BuildInfo) *App {
@@ -68,6 +78,31 @@ func NewApp(build BuildInfo) *App {
 }
 
 func (a *App) Run(ctx context.Context, args []string) int {
+	// UX-05/UX-06: extract --debug and --no-color BEFORE subcommand
+	// dispatch. They are recognized at any position in the argument list
+	// (before, between, or after the subcommand) by stripping them from
+	// args here and stashing on the App. Tokens after "--" pass through
+	// verbatim — that terminator is part of the existing CLI contract for
+	// raw-arg subcommands.
+	filtered, debug, noColor := extractGlobalFlags(args)
+	a.Debug = debug
+	a.NoColor = noColor
+
+	// UX-05: when --debug is set, wrap App.HTTP.Transport with
+	// DebugTransport as the OUTERMOST layer so each retry attempt logs
+	// independently. Done BEFORE initDeps so deps.HTTP captures the
+	// wrapped client (initDeps does deps.HTTP = a.HTTP — see below).
+	if a.Debug && a.HTTP != nil {
+		base := a.HTTP.Transport
+		if base == nil {
+			base = http.DefaultTransport
+		}
+		a.HTTP = &http.Client{
+			Transport: &DebugTransport{Base: base, W: a.Err},
+			Timeout:   a.HTTP.Timeout,
+		}
+	}
+
 	deps, err := a.initDeps()
 	if err != nil {
 		_, _ = fmt.Fprintf(a.Err, "init: %v\n", err)
@@ -97,7 +132,41 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		fmt.Fprintf(w, "Build: %s (%s, %s)\n", a.Build.Version, a.Build.Commit, a.Build.Date)
 	}
 
-	return r.Run(ctx, args)
+	return r.Run(ctx, filtered)
+}
+
+// extractGlobalFlags scans args for --debug and --no-color (recognized
+// in any position) and returns (filtered, debug, noColor). The "--"
+// terminator is preserved in filtered AND switches the scanner to
+// passthrough mode — every subsequent token (including a literal
+// "--debug") is appended verbatim. This matches the existing
+// parseInterspersed contract in internal/cli/cli.go.
+//
+// filtered is always non-nil; an empty input produces an empty (not nil)
+// slice so reflect.DeepEqual comparisons in tests behave predictably.
+func extractGlobalFlags(args []string) (filtered []string, debug bool, noColor bool) {
+	filtered = make([]string, 0, len(args))
+	passthrough := false
+	for _, a := range args {
+		if passthrough {
+			filtered = append(filtered, a)
+			continue
+		}
+		if a == "--" {
+			passthrough = true
+			filtered = append(filtered, a)
+			continue
+		}
+		switch a {
+		case "--debug":
+			debug = true
+		case "--no-color":
+			noColor = true
+		default:
+			filtered = append(filtered, a)
+		}
+	}
+	return filtered, debug, noColor
 }
 
 type appDeps struct {
