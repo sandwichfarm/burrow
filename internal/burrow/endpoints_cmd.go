@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/sandwich/burrow/internal/bunny"
@@ -19,9 +20,14 @@ import (
 	"github.com/sandwich/burrow/internal/httputil"
 )
 
-func endpointsCommand(a *App, deps appDeps) *cli.Command {
-	defaultPath := defaultContractPath(a, deps)
+// endpointsResolveOnce gates the one-time bundled-fallback stderr notice
+// emitted by contracts.Resolve when the read commands fall back to the
+// embedded contract. Shared across list/resolve/call so a single burrow
+// invocation emits the notice at most once even if multiple subcommands
+// run in the same process (rare in CLI use; correct for tests).
+var endpointsResolveOnce sync.Once
 
+func endpointsCommand(a *App, deps appDeps) *cli.Command {
 	var listPath string
 	var listMethod string
 	var listPrefix string
@@ -55,7 +61,7 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 				Summary: "List endpoints in the contract",
 				Usage:   "burrow endpoints list [--path <file>] [--method GET] [--prefix /x] [--search text] [--json]",
 				Flags: func(fs *flag.FlagSet) {
-					fs.StringVar(&listPath, "path", defaultPath, "Contract file path")
+					fs.StringVar(&listPath, "path", "", "Contract file path (overrides resolution chain)")
 					fs.StringVar(&listMethod, "method", "", "Filter by HTTP method")
 					fs.StringVar(&listPrefix, "prefix", "", "Filter by path prefix")
 					fs.StringVar(&listSearch, "search", "", "Substring match against method/path/docs")
@@ -67,7 +73,14 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
 					}
 
-					c, err := contracts.Load(listPath)
+					resolveOpts := contracts.ResolveOpts{
+						FlagPath:   listPath,
+						Env:        a.Env,
+						ConfigDir:  deps.Config.Dir,
+						Stderr:     a.Err,
+						NoticeOnce: &endpointsResolveOnce,
+					}
+					c, _, err := contracts.Resolve(resolveOpts)
 					if err != nil {
 						return err
 					}
@@ -104,7 +117,7 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 				Summary: "Find the best matching endpoint for a concrete path",
 				Usage:   "burrow endpoints resolve <METHOD> <PATH> [--path <file>] [--json]",
 				Flags: func(fs *flag.FlagSet) {
-					fs.StringVar(&resolvePath, "path", defaultPath, "Contract file path")
+					fs.StringVar(&resolvePath, "path", "", "Contract file path (overrides resolution chain)")
 					fs.BoolVar(&resolveJSON, "json", false, "Print JSON of matches")
 				},
 				Run: func(ctx context.Context, args []string) error {
@@ -120,7 +133,14 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 
 					actualPath := stripQuery(path)
 
-					c, err := contracts.Load(resolvePath)
+					resolveOpts := contracts.ResolveOpts{
+						FlagPath:   resolvePath,
+						Env:        a.Env,
+						ConfigDir:  deps.Config.Dir,
+						Stderr:     a.Err,
+						NoticeOnce: &endpointsResolveOnce,
+					}
+					c, _, err := contracts.Resolve(resolveOpts)
 					if err != nil {
 						return err
 					}
@@ -167,7 +187,7 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 				Summary: "Call an endpoint template with params (wraps the generic API caller)",
 				Usage:   "burrow endpoints call <METHOD> <PATH_TEMPLATE> [--param k=v] [--query k=v] [--json <body>|--file <path>|--stdin] [--header <k:v>]",
 				Flags: func(fs *flag.FlagSet) {
-					fs.StringVar(&callContractPath, "contract", defaultPath, "Contract file path (used to infer base URL for services like Stream/Storage)")
+					fs.StringVar(&callContractPath, "contract", "", "Contract file path (overrides resolution chain; used to infer base URL for services like Stream/Storage)")
 					fs.StringVar(&callBaseURL, "base-url", "", "Override base URL (default from config, or BURROW_BASE_URL)")
 					fs.BoolVar(&callNoAuth, "no-auth", false, "Do not add Bunny.net AccessKey header")
 					fs.BoolVar(&callVerbose, "v", false, "Verbose (prints request URL and status to stderr)")
@@ -207,7 +227,14 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 					// itself honors flagBaseURL as the highest-precedence input,
 					// so a single scan covers both concerns cleanly.
 					var matchedEndpoint *contracts.Endpoint
-					contract, err := contracts.Load(callContractPath)
+					resolveOpts := contracts.ResolveOpts{
+						FlagPath:   callContractPath,
+						Env:        a.Env,
+						ConfigDir:  deps.Config.Dir,
+						Stderr:     a.Err,
+						NoticeOnce: &endpointsResolveOnce,
+					}
+					contract, _, err := contracts.Resolve(resolveOpts)
 					if err != nil {
 						return err
 					}
