@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/sandwich/burrow/internal/cli"
@@ -21,6 +22,12 @@ import (
 	"github.com/sandwich/burrow/internal/openapi"
 	"github.com/sandwich/burrow/internal/readme"
 )
+
+// contractsResolveOnce gates the one-time bundled-fallback stderr notice
+// for the read-only contracts subcommands (show, validate). Sync, init,
+// and import-openapi keep contracts.Load because they target a specific
+// on-disk path (writes); the bundled fallback would be incorrect there.
+var contractsResolveOnce sync.Once
 
 func contractsCommand(a *App, deps appDeps) *cli.Command {
 	defaultPath := defaultContractPath(a, deps)
@@ -51,7 +58,7 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				Summary: "Print contract (or summary)",
 				Usage:   "burrow contracts show [--path <file>] [--json]",
 				Flags: func(fs *flag.FlagSet) {
-					fs.StringVar(&showPath, "path", defaultPath, "Contract file path")
+					fs.StringVar(&showPath, "path", "", "Contract file path (overrides resolution chain)")
 					fs.BoolVar(&showJSON, "json", false, "Print full contract JSON")
 				},
 				Run: func(ctx context.Context, args []string) error {
@@ -59,7 +66,14 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 					if len(args) != 0 {
 						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
 					}
-					c, err := contracts.Load(showPath)
+					resolveOpts := contracts.ResolveOpts{
+						FlagPath:   showPath,
+						Env:        a.Env,
+						ConfigDir:  deps.Config.Dir,
+						Stderr:     a.Err,
+						NoticeOnce: &contractsResolveOnce,
+					}
+					c, source, err := contracts.Resolve(resolveOpts)
 					if err != nil {
 						return err
 					}
@@ -72,7 +86,18 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						_, _ = a.Out.Write(b)
 						return nil
 					}
-					_, _ = fmt.Fprintf(a.Out, "path: %s\n", showPath)
+					var displayPath string
+					if source == contracts.SourceEmbedded {
+						displayPath = "(bundled)"
+					} else {
+						paths := contracts.SearchedPaths(resolveOpts)
+						if len(paths) > 0 {
+							displayPath = paths[0]
+						} else {
+							displayPath = string(source)
+						}
+					}
+					_, _ = fmt.Fprintf(a.Out, "path: %s\n", displayPath)
 					_, _ = fmt.Fprintf(a.Out, "version: %d\n", c.Version)
 					_, _ = fmt.Fprintf(a.Out, "endpoints: %d\n", len(c.Endpoints))
 					_, _ = fmt.Fprintf(a.Out, "sources: %d\n", len(c.Sources))
@@ -84,14 +109,21 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				Summary: "Validate contract file",
 				Usage:   "burrow contracts validate [--path <file>]",
 				Flags: func(fs *flag.FlagSet) {
-					fs.StringVar(&validatePath, "path", defaultPath, "Contract file path")
+					fs.StringVar(&validatePath, "path", "", "Contract file path (overrides resolution chain)")
 				},
 				Run: func(ctx context.Context, args []string) error {
 					_ = ctx
 					if len(args) != 0 {
 						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
 					}
-					c, err := contracts.Load(validatePath)
+					resolveOpts := contracts.ResolveOpts{
+						FlagPath:   validatePath,
+						Env:        a.Env,
+						ConfigDir:  deps.Config.Dir,
+						Stderr:     a.Err,
+						NoticeOnce: &contractsResolveOnce,
+					}
+					c, _, err := contracts.Resolve(resolveOpts)
 					if err != nil {
 						return err
 					}
