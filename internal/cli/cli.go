@@ -34,6 +34,7 @@ type Command struct {
 	Aliases     []string
 	Summary     string
 	Usage       string
+	Examples    []string // UX-07 — concrete invocations rendered in --help.
 	Flags       func(fs *flag.FlagSet)
 	Run         func(ctx context.Context, args []string) error
 	Subcommands []*Command
@@ -278,21 +279,74 @@ func (r Runner) printVersion() {
 	_, _ = fmt.Fprintf(r.Out, "%s %s\n", r.Name, v)
 }
 
+// rootHelpGroups defines the static area groupings used when rendering
+// `burrow --help` (UX-07). Commands not assigned to any group fall back
+// to an "Other" section, which protects future additions like
+// `completion` from silently disappearing from the help output.
+type rootHelpGroup struct {
+	Name     string
+	Commands []string
+}
+
+var rootHelpGroups = []rootHelpGroup{
+	{"Authentication", []string{"auth"}},
+	{"API Calls", []string{"api", "endpoints"}},
+	{"Contracts", []string{"contracts", "scrape"}},
+	{"Diagnostics", []string{"doctor", "version"}},
+	{"Configuration", []string{"config"}},
+}
+
 func (r Runner) printRootHelp() {
 	_, _ = fmt.Fprintf(r.Out, "%s - %s\n\n", r.Name, r.Summary)
 	_, _ = fmt.Fprintf(r.Out, "Usage:\n  %s [--help] [--version] <command> [<args>]\n\n", r.Name)
-	_, _ = fmt.Fprintf(r.Out, "Commands:\n")
 
-	cmds := append([]*Command(nil), r.Commands...)
-	sort.Slice(cmds, func(i, j int) bool { return cmds[i].Name < cmds[j].Name })
-	for _, c := range cmds {
+	byName := make(map[string]*Command, len(r.Commands))
+	for _, c := range r.Commands {
 		if c == nil {
 			continue
 		}
-		_, _ = fmt.Fprintf(r.Out, "  %-12s %s\n", c.Name, c.Summary)
+		byName[c.Name] = c
 	}
 
-	_, _ = fmt.Fprintf(r.Out, "\nRun \"%s <command> --help\" for details.\n", r.Name)
+	placed := make(map[string]bool, len(byName))
+	for _, g := range rootHelpGroups {
+		var present []*Command
+		for _, n := range g.Commands {
+			if c, ok := byName[n]; ok {
+				present = append(present, c)
+				placed[n] = true
+			}
+		}
+		if len(present) == 0 {
+			continue
+		}
+		_, _ = fmt.Fprintf(r.Out, "%s:\n", g.Name)
+		for _, c := range present {
+			_, _ = fmt.Fprintf(r.Out, "  %-12s %s\n", c.Name, c.Summary)
+		}
+		_, _ = fmt.Fprintln(r.Out)
+	}
+
+	// Fallback: any command not assigned to a group renders under "Other".
+	var leftover []*Command
+	for _, c := range r.Commands {
+		if c == nil {
+			continue
+		}
+		if !placed[c.Name] {
+			leftover = append(leftover, c)
+		}
+	}
+	if len(leftover) > 0 {
+		sort.Slice(leftover, func(i, j int) bool { return leftover[i].Name < leftover[j].Name })
+		_, _ = fmt.Fprintln(r.Out, "Other:")
+		for _, c := range leftover {
+			_, _ = fmt.Fprintf(r.Out, "  %-12s %s\n", c.Name, c.Summary)
+		}
+		_, _ = fmt.Fprintln(r.Out)
+	}
+
+	_, _ = fmt.Fprintf(r.Out, "Run \"%s <command> --help\" for details.\n", r.Name)
 	if r.ExtraHelp != nil {
 		_, _ = fmt.Fprintln(r.Out)
 		r.ExtraHelp(r.Out)
@@ -327,6 +381,14 @@ func (r Runner) printCommandHelp(cmd *Command) {
 	if hasFlags(fs) {
 		_, _ = fmt.Fprintf(r.Out, "Flags:\n")
 		printDefaults(r.Out, fs)
+	}
+
+	if len(cmd.Examples) > 0 {
+		_, _ = fmt.Fprintln(r.Out)
+		_, _ = fmt.Fprintln(r.Out, "Examples:")
+		for _, ex := range cmd.Examples {
+			_, _ = fmt.Fprintf(r.Out, "  %s\n", ex)
+		}
 	}
 }
 
