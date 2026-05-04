@@ -44,6 +44,11 @@ func apiCommand(a *App, deps appDeps) *cli.Command {
 		Name:    "api",
 		Summary: "Call Bunny.net HTTP APIs (generic)",
 		Usage:   "burrow api <METHOD> <PATH|URL> [--json <body>|--file <path>|--stdin] [--header <k:v>] [--out <path>] [--pretty]",
+		Examples: []string{
+			"burrow api GET /pullzone",
+			"burrow api POST /pullzone --json '{\"Name\":\"my-zone\"}'",
+			"burrow api GET /pullzone --pretty",
+		},
 		Flags: func(fs *flag.FlagSet) {
 			fs.StringVar(&baseURL, "base-url", "", "Override base URL (default from config, or BURROW_BASE_URL)")
 			fs.BoolVar(&noAuth, "no-auth", false, "Do not add Bunny.net AccessKey header")

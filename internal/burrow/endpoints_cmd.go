@@ -60,6 +60,11 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "list",
 				Summary: "List endpoints in the contract",
 				Usage:   "burrow endpoints list [--path <file>] [--method GET] [--prefix /x] [--search text] [--json]",
+				Examples: []string{
+					"burrow endpoints list",
+					"burrow endpoints list --method GET --prefix /pullzone",
+					"burrow endpoints list --json | jq '.[].path'",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&listPath, "path", "", "Contract file path (overrides resolution chain)")
 					fs.StringVar(&listMethod, "method", "", "Filter by HTTP method")
@@ -116,6 +121,10 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "resolve",
 				Summary: "Find the best matching endpoint for a concrete path",
 				Usage:   "burrow endpoints resolve <METHOD> <PATH> [--path <file>] [--json]",
+				Examples: []string{
+					"burrow endpoints resolve GET /pullzone/123",
+					"burrow endpoints resolve POST /storagezone --json",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&resolvePath, "path", "", "Contract file path (overrides resolution chain)")
 					fs.BoolVar(&resolveJSON, "json", false, "Print JSON of matches")
@@ -186,6 +195,11 @@ func endpointsCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "call",
 				Summary: "Call an endpoint template with params (wraps the generic API caller)",
 				Usage:   "burrow endpoints call <METHOD> <PATH_TEMPLATE> [--param k=v] [--query k=v] [--json <body>|--file <path>|--stdin] [--header <k:v>]",
+				Examples: []string{
+					"burrow endpoints call GET /pullzone/{id} --param id=123",
+					"burrow endpoints call POST /pullzone --json '{\"Name\":\"test\"}'",
+					"burrow endpoints call GET /pullzone --query page=1 --query perPage=50",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&callContractPath, "contract", "", "Contract file path (overrides resolution chain; used to infer base URL for services like Stream/Storage)")
 					fs.StringVar(&callBaseURL, "base-url", "", "Override base URL (default from config, or BURROW_BASE_URL)")

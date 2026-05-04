@@ -19,6 +19,10 @@ func doctorCommand(a *App, deps appDeps) *cli.Command {
 		Name:    "doctor",
 		Summary: "Check burrow setup and environment",
 		Usage:   "burrow doctor [--check-auth]",
+		Examples: []string{
+			"burrow doctor",
+			"burrow doctor --check-auth",
+		},
 		Flags: func(fs *flag.FlagSet) {
 			fs.BoolVar(&checkAuth, "check-auth", false, "Attempt to resolve API key (may prompt via OS keychain)")
 		},

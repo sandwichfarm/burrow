@@ -29,6 +29,10 @@ func versionCommand(a *App) *cli.Command {
 		Name:    "version",
 		Summary: "Print burrow version information",
 		Usage:   "burrow version [--json]",
+		Examples: []string{
+			"burrow version",
+			"burrow version --json | jq -r .version",
+		},
 		Flags: func(fs *flag.FlagSet) {
 			fs.BoolVar(&jsonOut, "json", false, "Print structured JSON")
 		},

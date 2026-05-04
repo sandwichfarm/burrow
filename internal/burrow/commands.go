@@ -24,6 +24,11 @@ func authCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "login",
 				Summary: "Store Bunny.net API key securely",
 				Usage:   "burrow auth login",
+				Examples: []string{
+					"burrow auth login",
+					"BUNNY_API_KEY=xyz burrow auth login",
+					"burrow auth login --stdin < ./key.txt",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&loginKey, "key", "", "API key (not recommended; use --stdin)")
 					fs.BoolVar(&loginFromStdin, "stdin", false, "Read API key from stdin")
@@ -76,6 +81,9 @@ func authCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "logout",
 				Summary: "Remove stored Bunny.net API key",
 				Usage:   "burrow auth logout",
+				Examples: []string{
+					"burrow auth logout",
+				},
 				Run: func(ctx context.Context, args []string) error {
 					if len(args) != 0 {
 						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}
@@ -91,6 +99,9 @@ func authCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "status",
 				Summary: "Show whether an API key is available",
 				Usage:   "burrow auth status",
+				Examples: []string{
+					"burrow auth status",
+				},
 				Run: func(ctx context.Context, args []string) error {
 					if len(args) != 0 {
 						return cli.ExitCodeError{Code: cli.ExitUsage, Err: fmt.Errorf("unexpected args")}

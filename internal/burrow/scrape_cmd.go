@@ -57,6 +57,10 @@ func scrapeCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "enqueue",
 				Summary: "Add a scrape job to the queue",
 				Usage:   "burrow scrape enqueue --url <docs-url> [--kind api-ref]",
+				Examples: []string{
+					"burrow scrape enqueue --url https://docs.bunny.net/reference/pullzonepublic_index",
+					"burrow scrape enqueue --url https://docs.bunny.net/reference/storagezonepublic_index --kind api-ref",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&enqueueURL, "url", "", "Docs URL to fetch and analyze")
 					fs.StringVar(&enqueueKind, "kind", "api-ref", "Job kind label (informational)")
@@ -92,6 +96,10 @@ func scrapeCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "sitemap",
 				Summary: "Enqueue scrape jobs from a sitemap.xml (URL set or index)",
 				Usage:   "burrow scrape sitemap --url <sitemap-url> [--filter <substr>] [--max N] [--kind api-ref] [--queue <file>]",
+				Examples: []string{
+					"burrow scrape sitemap --url https://docs.bunny.net/sitemap.xml",
+					"burrow scrape sitemap --url https://docs.bunny.net/sitemap.xml --filter /reference/ --max 50",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&sitemapURL, "url", "", "Sitemap URL to fetch (usually sitemap.xml)")
 					fs.StringVar(&sitemapFilter, "filter", "", "Only enqueue URLs containing this substring")
@@ -168,6 +176,10 @@ func scrapeCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "list",
 				Summary: "List queued scrape jobs",
 				Usage:   "burrow scrape list [--queue <file>]",
+				Examples: []string{
+					"burrow scrape list",
+					"burrow scrape list --queue ./my-queue.json",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&listQueuePath, "queue", defaultQueuePath, "Queue file path")
 				},
@@ -194,6 +206,11 @@ func scrapeCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "run",
 				Summary: "Run queued scrape jobs",
 				Usage:   "burrow scrape run [--max N] [--queue <file>] [--snapshots <dir>] [--contract <file>]",
+				Examples: []string{
+					"burrow scrape run",
+					"burrow scrape run --max 10",
+					"BURROW_LLM_ANALYZER=/usr/local/bin/burrow-analyzer burrow scrape run",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.IntVar(&runMax, "max", 0, "Max number of pending jobs to process (0 = all)")
 					fs.StringVar(&runQueuePath, "queue", defaultQueuePath, "Queue file path")

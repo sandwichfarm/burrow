@@ -20,6 +20,10 @@ func configCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "show",
 				Summary: "Print config as JSON",
 				Usage:   "burrow config show",
+				Examples: []string{
+					"burrow config show",
+					"burrow config show | jq .base_url",
+				},
 				Run: func(ctx context.Context, args []string) error {
 					_ = ctx
 					if len(args) != 0 {
@@ -42,6 +46,9 @@ func configCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "path",
 				Summary: "Print config file path",
 				Usage:   "burrow config path",
+				Examples: []string{
+					"burrow config path",
+				},
 				Run: func(ctx context.Context, args []string) error {
 					_ = ctx
 					if len(args) != 0 {
@@ -55,6 +62,9 @@ func configCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "set",
 				Summary: "Update config values",
 				Usage:   "burrow config set --base-url <url>",
+				Examples: []string{
+					"burrow config set --base-url https://api.bunny.net",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&baseURL, "base-url", "", "Base URL for Bunny.net API (default: https://api.bunny.net)")
 				},

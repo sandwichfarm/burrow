@@ -57,6 +57,10 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "show",
 				Summary: "Print contract (or summary)",
 				Usage:   "burrow contracts show [--path <file>] [--json]",
+				Examples: []string{
+					"burrow contracts show",
+					"burrow contracts show --json",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&showPath, "path", "", "Contract file path (overrides resolution chain)")
 					fs.BoolVar(&showJSON, "json", false, "Print full contract JSON")
@@ -108,6 +112,10 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "validate",
 				Summary: "Validate contract file",
 				Usage:   "burrow contracts validate [--path <file>]",
+				Examples: []string{
+					"burrow contracts validate",
+					"burrow contracts validate --path ./my-contract.json",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&validatePath, "path", "", "Contract file path (overrides resolution chain)")
 				},
@@ -138,6 +146,11 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "init",
 				Summary: "Create a new empty contract file",
 				Usage:   "burrow contracts init [--path <file>] [--force]",
+				Examples: []string{
+					"burrow contracts init",
+					"burrow contracts init --force",
+					"burrow contracts init --path ./contract.json",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&initPath, "path", defaultPath, "Contract file path")
 					fs.BoolVar(&initForce, "force", false, "Overwrite existing file")
@@ -165,6 +178,10 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "import-openapi",
 				Summary: "Import endpoints from an OpenAPI JSON document (file or URL)",
 				Usage:   "burrow contracts import-openapi --path <contract.json> (--file <openapi.json> | --url <openapi.json>)",
+				Examples: []string{
+					"burrow contracts import-openapi --file ./openapi.json",
+					"burrow contracts import-openapi --url https://example.com/spec.json --docs-url https://docs.example.com",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&importPath, "path", defaultPath, "Contract file path to update")
 					fs.StringVar(&importFile, "file", "", "OpenAPI JSON file path")
@@ -274,6 +291,10 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 				Name:    "sync",
 				Summary: "Sync endpoints from Bunny.net docs (ReadMe SSR props)",
 				Usage:   "burrow contracts sync [--path <contract.json>] [--hub-url <url>]",
+				Examples: []string{
+					"burrow contracts sync",
+					"burrow contracts sync --hub-url https://docs.bunny.net/reference/bunnynet-api-overview",
+				},
 				Flags: func(fs *flag.FlagSet) {
 					fs.StringVar(&syncPath, "path", defaultPath, "Contract file path to update")
 					fs.StringVar(&syncHubURL, "hub-url", "https://docs.bunny.net/reference/bunnynet-api-overview", "ReadMe hub reference URL to sync from")
