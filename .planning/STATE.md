@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-07-PLAN.md (Phase 01 complete)
-last_updated: "2026-05-04T10:02:12.331Z"
-last_activity: 2026-05-04 -- Phase 02 execution started
+stopped_at: Completed 02-00-PLAN.md (Phase 02 plan 1 of 7)
+last_updated: "2026-05-04T10:12:12.708Z"
+last_activity: 2026-05-04
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 15
-  completed_plans: 8
+  completed_plans: 9
   percent: 0
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 02 (Contract Bundling + Key Scope) — EXECUTING
-Plan: 1 of 7
-Status: Executing Phase 02
-Last activity: 2026-05-04 -- Phase 02 execution started
+Plan: 2 of 7
+Status: Ready to execute
+Last activity: 2026-05-04
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-http-stability-credential-hardening P05 | 4min | 3 tasks | 4 files |
 | Phase 01-http-stability-credential-hardening P06 | 5min | 3 tasks | 5 files |
 | Phase 01-http-stability-credential-hardening P07 | 4min | 3 tasks | 6 files |
+| Phase 02-contract-bundling-key-scope P00 | 6min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,10 @@ Recent decisions affecting current work:
 - [Phase 01-http-stability-credential-hardening]: Retained fetchURL as a thin httpClient.Do + BoundedRead wrapper (not inlined) to keep header injection and 4xx branching DRY across the 3 sync call sites.
 - [Phase 01-http-stability-credential-hardening]: ErrTruncated raised to ExitCodeError with %w wrapping so errors.Is still works for callers and CI scripts can detect via non-zero exit code.
 - [Phase 01-http-stability-credential-hardening]: Plan 01-07: Tri-state auth-login warning (Warning on AutoFellBackToFile / soft Note on forced file / silent on native); doctor file-store predicate uses OR (storeName==file || AutoFellBackToFile) so forced-file users still see the WARNING; CI notice placed before Tools section.
+- [Phase 02-contract-bundling-key-scope]: Plan 02-00: Used Approach B (t.Skip + godoc-as-active-code) for all 36 RED stubs — Approach A would block 'go build ./...' and freeze every other test in the project
+- [Phase 02-contract-bundling-key-scope]: Plan 02-00: storage_fallback.json holds exactly 4 ops (file PUT/GET/DELETE + dir-list GET) per RESEARCH.md correction — original CONTEXT estimated ~12 but Edge Storage's documented surface is 4
+- [Phase 02-contract-bundling-key-scope]: Plan 02-00: data/contract.json committed as 2-endpoint stub (account+storage) so 02-01's //go:embed compiles on first try — replaced with maintainer regen output in 02-01
+- [Phase 02-contract-bundling-key-scope]: Plan 02-00: doctor RED stubs use substring assertions (host names, 'ok', 'fail') rather than exact phrasing so 02-06 implementer picks final wording while contract stays pinned
 
 ### Pending Todos
 
@@ -105,6 +110,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-03T20:11:48.393Z
-Stopped at: Completed 01-07-PLAN.md (Phase 01 complete)
+Last session: 2026-05-04T10:12:12.705Z
+Stopped at: Completed 02-00-PLAN.md (Phase 02 plan 1 of 7)
 Resume file: None

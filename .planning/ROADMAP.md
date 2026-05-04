@@ -101,7 +101,7 @@ the license is decided.
   5. Setting `BURROW_STREAM_BASE_URL` overrides the stream endpoint base URL without affecting requests to `api.bunny.net`.
 
 **Plans**: 7 plans (4 waves)
-- [ ] 02-00-PLAN.md — Wave 0: Test scaffolding + JSON fixtures + stub data files (RED stubs for CONT-01..07/TEST-05/TEST-09)
+- [x] 02-00-PLAN.md — Wave 0: Test scaffolding + JSON fixtures + stub data files (RED stubs for CONT-01..07/TEST-05/TEST-09)
 - [ ] 02-01-PLAN.md — Wave 1: Embedded bundled contract via //go:embed + maintainer regen pipeline (CONT-01, CONT-02, TEST-05)
 - [ ] 02-02-PLAN.md — Wave 1: Layered contract resolution chain + sync.Once notice (CONT-03)
 - [ ] 02-03-PLAN.md — Wave 1: Endpoint struct extension + Merge function + sync wired to Merge (CONT-04, TEST-09)

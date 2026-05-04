@@ -75,11 +75,11 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [x] **TEST-02**: `internal/bunny/transport.go` has tests using a mock RoundTripper for: 429 with `Retry-After: 5` (integer), 429 with `Retry-After: <HTTP-date>`, 5xx exponential backoff with full-jitter, per-host limiter isolation, and method-based retry gating (POST never retries).
 - [ ] **TEST-03**: `internal/format` has tests for each formatter (JSON, YAML, table, TSV) including empty inputs, nested structures, and a stdout-purity assertion test.
 - [ ] **TEST-04**: A CI integration test pipes `endpoints list --output json`, `contracts validate --output json`, and `api GET /pullzone --output json` through `json.Valid` and fails on any non-JSON byte on stdout.
-- [ ] **TEST-05**: `internal/contracts/embedded.go` has tests asserting the bundled contract is non-empty, parses without errors, and contains expected endpoint groups (PullZone, Storage Zone, Stream).
+- [x] **TEST-05**: `internal/contracts/embedded.go` has tests asserting the bundled contract is non-empty, parses without errors, and contains expected endpoint groups (PullZone, Storage Zone, Stream).
 - [x] **TEST-06**: `internal/readme/ssr.go` and `internal/scrape/htmlparse.go` have fixture-driven tests for: well-formed Bunny docs page, SSR props missing (regex fallback), DOM-walk fallback, and a shape-change-detected warning.
 - [x] **TEST-07**: `internal/credentials` has tests covering each backend's failure modes (mocked via `executil`): keychain unavailable, secret-tool exit-1, pass not installed, registry write failure, file-store fallback warning emitted.
 - [ ] **TEST-08**: `burrow completion`'s offline guarantee is verified by a test that runs the subcommand under blocked networking and asserts it returns successfully in <200ms.
-- [ ] **TEST-09**: `contracts sync` has a test asserting that a contract entry tagged `user_defined: true` survives a sync that would otherwise rewrite it.
+- [x] **TEST-09**: `contracts sync` has a test asserting that a contract entry tagged `user_defined: true` survives a sync that would otherwise rewrite it.
 - [ ] **TEST-10**: The release workflow contains a step asserting `./burrow version` matches `${{ github.ref_name }}`.
 
 ## v2 Requirements
@@ -173,11 +173,11 @@ Populated by the roadmapper (2026-05-03).
 | TEST-02 | Phase 1 | Complete |
 | TEST-03 | Phase 3 | Pending |
 | TEST-04 | Phase 3 | Pending |
-| TEST-05 | Phase 2 | Pending |
+| TEST-05 | Phase 2 | Complete |
 | TEST-06 | Phase 1 | Complete |
 | TEST-07 | Phase 1 | Complete |
 | TEST-08 | Phase 4 | Pending |
-| TEST-09 | Phase 2 | Pending |
+| TEST-09 | Phase 2 | Complete |
 | TEST-10 | Phase 5 | Pending |
 
 **Coverage:**
