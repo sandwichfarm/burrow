@@ -35,6 +35,18 @@ type Endpoint struct {
 	BaseURL     string `json:"base_url,omitempty"`
 	DocsURL     string `json:"docs_url,omitempty"`
 	Description string `json:"description,omitempty"`
+
+	// Phase 2 additions:
+	// KeyScope: "account" | "storage" | "stream" | "" (unknown). Annotates which
+	// Bunny.net credential type the endpoint expects. Empty means unknown — call-time
+	// scope-mismatch detection skips warnings for empty-scope endpoints.
+	KeyScope string `json:"key_scope,omitempty"`
+	// UserDefined: true → entry is user-managed; contracts sync preserves it untouched.
+	UserDefined bool `json:"user_defined,omitempty"`
+	// Deprecated: true → entry was removed upstream during a prior sync; calls warn.
+	Deprecated bool `json:"deprecated,omitempty"`
+	// DeprecatedReason: optional human note about why the endpoint is deprecated.
+	DeprecatedReason string `json:"deprecated_reason,omitempty"`
 }
 
 func Default() Contract {
@@ -190,6 +202,17 @@ func mergeEndpoint(existing, incoming Endpoint) Endpoint {
 	if existing.Description == "" {
 		existing.Description = incoming.Description
 	}
+	// Phase 2: preserve scope/deprecated metadata from incoming when local is empty.
+	if existing.KeyScope == "" {
+		existing.KeyScope = incoming.KeyScope
+	}
+	if !existing.Deprecated && incoming.Deprecated {
+		existing.Deprecated = incoming.Deprecated
+		existing.DeprecatedReason = incoming.DeprecatedReason
+	}
+	// UserDefined is NOT carried over from incoming — only the local-side
+	// (manually edited) Endpoint sets it. UpsertEndpoints' callers (import-openapi
+	// + contracts sync via Merge) never construct upstream entries with UserDefined=true.
 	return existing
 }
 
@@ -200,4 +223,203 @@ func isHTTPMethod(m string) bool {
 	default:
 		return false
 	}
+}
+
+// EndpointRef is the identity tuple Merge uses to identify an endpoint
+// across two contracts. Identity is (Method, Path, BaseURL) so the same
+// path on different services (e.g., /zone on stream vs storage) is two
+// distinct entries.
+type EndpointRef struct {
+	Method  string
+	Path    string
+	BaseURL string
+}
+
+// MergeOpts controls Merge behavior.
+type MergeOpts struct {
+	// PreserveDeprecated: if true, local entries absent from upstream are kept
+	// with Deprecated=true and DeprecatedReason set. If false, they are dropped.
+	PreserveDeprecated bool
+}
+
+// MergeReport describes what Merge did. The caller decides whether/how to
+// surface the categories (e.g., warn to stderr on UpstreamReplaced and
+// Deprecated; remain silent on Added and UserDefinedKept).
+type MergeReport struct {
+	// Added: present in upstream, absent in local — appended to merged.
+	Added []EndpointRef
+	// UpstreamReplaced: local-non-user vs upstream content differed — upstream won.
+	UpstreamReplaced []EndpointRef
+	// UserDefinedKept: local UserDefined=true entry won — local kept verbatim, no warning.
+	UserDefinedKept []EndpointRef
+	// Deprecated: local-only entry (PreserveDeprecated=true) kept with Deprecated=true.
+	Deprecated []EndpointRef
+	// UndeprecatedAgain: local Deprecated=true that upstream re-introduced — Deprecated cleared.
+	UndeprecatedAgain []EndpointRef
+}
+
+// Merge returns a merged Contract (local merged with upstream per CONT-04
+// rules) and a report describing the categories of changes. Identity is
+// the (Method, Path, BaseURL) triple after upper-casing the method and
+// trimming spaces.
+//
+// Rules (most specific first):
+//  1. local.UserDefined=true → local wins, recorded in UserDefinedKept; no
+//     warning. UserDefined entries are user-managed and not subject to
+//     upstream's removal/change signals.
+//  2. local.Deprecated=true AND identity matches upstream → cleared
+//     (Deprecated=false, DeprecatedReason=""), recorded in
+//     UndeprecatedAgain; content from upstream replaces local.
+//  3. local exists, NOT UserDefined, identity matches upstream, content
+//     differs → upstream wins (replaces fields), recorded in
+//     UpstreamReplaced.
+//  4. upstream-only identity → appended, recorded in Added.
+//  5. local exists, identity NOT in upstream, opts.PreserveDeprecated=true,
+//     local.UserDefined=false → kept with Deprecated=true,
+//     DeprecatedReason="not present in upstream sync", recorded in
+//     Deprecated.
+//  6. local exists, identity NOT in upstream, opts.PreserveDeprecated=false,
+//     local.UserDefined=false → dropped (NOT recorded; matches the historic
+//     UpsertEndpoints behavior of pre-Phase-2 contract operations).
+//
+// Sources are unioned by URL: every source from local AND upstream is
+// preserved; on URL collision, upstream's entry replaces local's (most
+// recent FetchedAt wins).
+//
+// The merged.Endpoints slice is sorted by (Method, Path, BaseURL) for
+// stable diffs. merged.Version is set to upstream.Version (treat upstream
+// as the schema authority); merged.UpdatedAt is set to upstream.UpdatedAt.
+func Merge(local, upstream Contract, opts MergeOpts) (Contract, MergeReport) {
+	report := MergeReport{}
+	merged := Contract{
+		Version:   upstream.Version,
+		UpdatedAt: upstream.UpdatedAt,
+	}
+	if merged.Version == 0 {
+		merged.Version = CurrentVersion
+	}
+
+	// Index upstream by identity key.
+	type key struct{ M, P, B string }
+	idKey := func(e Endpoint) key {
+		return key{
+			M: strings.ToUpper(strings.TrimSpace(e.Method)),
+			P: strings.TrimSpace(e.Path),
+			B: strings.TrimSpace(e.BaseURL),
+		}
+	}
+	upIdx := make(map[key]Endpoint, len(upstream.Endpoints))
+	for _, e := range upstream.Endpoints {
+		k := idKey(e)
+		if k.M == "" || k.P == "" {
+			continue
+		}
+		// Normalize method to upper for storage.
+		e.Method = k.M
+		upIdx[k] = e
+	}
+
+	// Walk local: decide preserve/replace/deprecate per entry.
+	seenLocal := make(map[key]struct{}, len(local.Endpoints))
+	for _, le := range local.Endpoints {
+		lk := idKey(le)
+		if lk.M == "" || lk.P == "" {
+			continue
+		}
+		seenLocal[lk] = struct{}{}
+		ref := EndpointRef{Method: lk.M, Path: lk.P, BaseURL: lk.B}
+
+		ue, inUpstream := upIdx[lk]
+		switch {
+		case le.UserDefined:
+			// Rule 1: local user-defined wins.
+			le.Method = lk.M
+			merged.Endpoints = append(merged.Endpoints, le)
+			if inUpstream {
+				report.UserDefinedKept = append(report.UserDefinedKept, ref)
+			}
+		case inUpstream && le.Deprecated:
+			// Rule 2: re-appeared upstream — clear deprecated.
+			ue.UserDefined = false
+			ue.Deprecated = false
+			ue.DeprecatedReason = ""
+			merged.Endpoints = append(merged.Endpoints, ue)
+			report.UndeprecatedAgain = append(report.UndeprecatedAgain, ref)
+		case inUpstream:
+			// Rule 3: upstream replaces local. Detect content diff for reporting.
+			ue.UserDefined = false
+			merged.Endpoints = append(merged.Endpoints, ue)
+			if !endpointContentEqual(le, ue) {
+				report.UpstreamReplaced = append(report.UpstreamReplaced, ref)
+			}
+		case !inUpstream && opts.PreserveDeprecated:
+			// Rule 5: kept with Deprecated marker.
+			le.Method = lk.M
+			le.Deprecated = true
+			if le.DeprecatedReason == "" {
+				le.DeprecatedReason = "not present in upstream sync"
+			}
+			merged.Endpoints = append(merged.Endpoints, le)
+			report.Deprecated = append(report.Deprecated, ref)
+		default:
+			// Rule 6: dropped (PreserveDeprecated=false, not user-defined,
+			// not in upstream).
+		}
+	}
+
+	// Append upstream-only entries.
+	for k, ue := range upIdx {
+		if _, ok := seenLocal[k]; ok {
+			continue
+		}
+		merged.Endpoints = append(merged.Endpoints, ue)
+		report.Added = append(report.Added, EndpointRef{Method: k.M, Path: k.P, BaseURL: k.B})
+	}
+
+	// Sources: union by URL (upstream wins on collision — most recent FetchedAt).
+	sourceIdx := make(map[string]int, len(local.Sources)+len(upstream.Sources))
+	for _, s := range local.Sources {
+		if s.URL == "" {
+			continue
+		}
+		merged.Sources = append(merged.Sources, s)
+		sourceIdx[s.URL] = len(merged.Sources) - 1
+	}
+	for _, s := range upstream.Sources {
+		if s.URL == "" {
+			continue
+		}
+		if i, ok := sourceIdx[s.URL]; ok {
+			merged.Sources[i] = s
+		} else {
+			merged.Sources = append(merged.Sources, s)
+			sourceIdx[s.URL] = len(merged.Sources) - 1
+		}
+	}
+
+	// Sort for stable diffs: (Method, Path, BaseURL).
+	sort.Slice(merged.Endpoints, func(i, j int) bool {
+		a, b := merged.Endpoints[i], merged.Endpoints[j]
+		if a.Method != b.Method {
+			return a.Method < b.Method
+		}
+		if a.Path != b.Path {
+			return a.Path < b.Path
+		}
+		return a.BaseURL < b.BaseURL
+	})
+
+	return merged, report
+}
+
+// endpointContentEqual returns true if two endpoints have the same content
+// ignoring identity fields (Method/Path/BaseURL) and UserDefined (which is
+// a local-only marker).
+func endpointContentEqual(a, b Endpoint) bool {
+	return a.ID == b.ID &&
+		a.DocsURL == b.DocsURL &&
+		a.Description == b.Description &&
+		a.KeyScope == b.KeyScope &&
+		a.Deprecated == b.Deprecated &&
+		a.DeprecatedReason == b.DeprecatedReason
 }
