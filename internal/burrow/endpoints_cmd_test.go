@@ -357,79 +357,185 @@ func TestEndpointsCall_NoAuth_NoWarn(t *testing.T) {
 // BURROW_STREAM_BASE_URL routes a stream-scoped endpoint to that host
 // (not api.bunny.net, not the default video.bunnycdn.com).
 func TestEndpointsCall_PerServiceEnv_StreamRoutes(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-05 (per-service-base-urls)")
-	/*
-		cfgDir := t.TempDir()
-		fixture, _ := os.ReadFile("../contracts/testdata/test_contract.json")
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		_ = os.WriteFile(contractPath, fixture, 0o600)
-		env := map[string]string{
-			"BURROW_CONFIG_DIR":       cfgDir,
-			"BURROW_CONTRACT_PATH":    contractPath,
-			"BURROW_STREAM_BASE_URL":  "https://video-test.example.com",
-		}
+	t.Parallel()
 
-		var gotHost string
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = io.Discard
-		app.Err = io.Discard
-		app.In = strings.NewReader("")
-		app.Env = func(k string) string { return env[k] }
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			gotHost = r.URL.Host
-			return newResponse(r, 200, "application/json", `{}`), nil
-		})}
+	cfgDir := t.TempDir()
+	fixture, err := os.ReadFile("../contracts/testdata/test_contract.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
+		t.Fatalf("write contract: %v", err)
+	}
+	env := map[string]string{
+		"BURROW_CONFIG_DIR":      cfgDir,
+		"BURROW_CONTRACT_PATH":   contractPath,
+		"BURROW_STREAM_BASE_URL": "https://video-test.example.com",
+	}
 
-		code := app.Run(context.Background(), []string{
-			"endpoints", "call", "GET", "/library/{libraryId}/videos",
-			"--param", "libraryId=42",
-			"--no-auth",
-		})
-		if code != 0 {
-			t.Fatalf("expected exit 0, got %d", code)
-		}
-		if gotHost != "video-test.example.com" {
-			t.Fatalf("expected host video-test.example.com, got %q", gotHost)
-		}
-	*/
+	var gotHost string
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = io.Discard
+	app.Err = io.Discard
+	app.In = strings.NewReader("")
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		gotHost = r.URL.Host
+		return newResponse(r, 200, "application/json", `{}`), nil
+	})}
+
+	code := app.Run(context.Background(), []string{
+		"endpoints", "call", "GET", "/library/{libraryId}/videos",
+		"--param", "libraryId=42",
+		"--no-auth",
+	})
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d", code)
+	}
+	if gotHost != "video-test.example.com" {
+		t.Fatalf("expected host video-test.example.com, got %q", gotHost)
+	}
 }
 
 // TestEndpointsCall_PerServiceEnv_StorageRoutes pins CONT-06: same as
 // above for the storage service.
 func TestEndpointsCall_PerServiceEnv_StorageRoutes(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-05 (per-service-base-urls)")
-	/*
-		cfgDir := t.TempDir()
-		fixture, _ := os.ReadFile("../contracts/testdata/test_contract.json")
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		_ = os.WriteFile(contractPath, fixture, 0o600)
-		env := map[string]string{
-			"BURROW_CONFIG_DIR":       cfgDir,
-			"BURROW_CONTRACT_PATH":    contractPath,
-			"BURROW_STORAGE_BASE_URL": "https://storage-test.example.com",
-		}
+	t.Parallel()
 
-		var gotHost string
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = io.Discard
-		app.Err = io.Discard
-		app.In = strings.NewReader("")
-		app.Env = func(k string) string { return env[k] }
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			gotHost = r.URL.Host
-			return newResponse(r, 200, "application/json", `{}`), nil
-		})}
+	cfgDir := t.TempDir()
+	fixture, err := os.ReadFile("../contracts/testdata/test_contract.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
+		t.Fatalf("write contract: %v", err)
+	}
+	env := map[string]string{
+		"BURROW_CONFIG_DIR":       cfgDir,
+		"BURROW_CONTRACT_PATH":    contractPath,
+		"BURROW_STORAGE_BASE_URL": "https://storage-test.example.com",
+	}
 
-		code := app.Run(context.Background(), []string{
-			"endpoints", "call", "GET", "/{storageZoneName}/",
-			"--param", "storageZoneName=test",
-			"--no-auth",
-		})
-		if code != 0 {
-			t.Fatalf("expected exit 0, got %d", code)
+	var gotHost string
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = io.Discard
+	app.Err = io.Discard
+	app.In = strings.NewReader("")
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		gotHost = r.URL.Host
+		return newResponse(r, 200, "application/json", `{}`), nil
+	})}
+
+	code := app.Run(context.Background(), []string{
+		"endpoints", "call", "GET", "/{storageZoneName}/",
+		"--param", "storageZoneName=test",
+		"--no-auth",
+	})
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d", code)
+	}
+	if gotHost != "storage-test.example.com" {
+		t.Fatalf("expected host storage-test.example.com, got %q", gotHost)
+	}
+}
+
+// TestEndpointsList_FreshInstall_UsesBundled pins the gap-closure for
+// CONT-01 + CONT-03: with no on-disk contract and no --path flag,
+// `burrow endpoints list` must fall back to the bundled contract and
+// print >=80 endpoints (the bundled contract has 202; 80 is the floor
+// per CONT-01 spec).
+//
+// Pre-02-07: contracts.Load(listPath) on a missing path returned
+// (Default(), nil), so list printed "(none)". This test pins the
+// post-fix Resolve-based wiring so the bundled fallback is exercised.
+func TestEndpointsList_FreshInstall_UsesBundled(t *testing.T) {
+	t.Parallel()
+	cfgDir := t.TempDir() // empty — no contract.json
+	env := map[string]string{
+		"BURROW_CONFIG_DIR": cfgDir,
+		// explicitly no BURROW_CONTRACT_PATH; default flag is empty
+	}
+
+	var stdout, stderr bytes.Buffer
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &stdout
+	app.Err = &stderr
+	app.In = strings.NewReader("")
+	app.Env = func(k string) string { return env[k] }
+
+	code := app.Run(context.Background(), []string{"endpoints", "list"})
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d (stderr: %s)", code, stderr.String())
+	}
+
+	// Each non-empty line is one endpoint (METHOD\tPATH\tDOCS).
+	lines := strings.Split(strings.TrimRight(stdout.String(), "\n"), "\n")
+	nonEmpty := 0
+	for _, l := range lines {
+		if strings.TrimSpace(l) != "" && l != "(none)" {
+			nonEmpty++
 		}
-		if gotHost != "storage-test.example.com" {
-			t.Fatalf("expected host storage-test.example.com, got %q", gotHost)
+	}
+	if nonEmpty < 80 {
+		sample := stdout.String()
+		if len(sample) > 400 {
+			sample = sample[:400]
 		}
-	*/
+		t.Fatalf("expected >=80 endpoint lines from bundled contract, got %d (stdout sample: %q)", nonEmpty, sample)
+	}
+	// Note: the bundled-fallback stderr notice is gated by a package-level
+	// sync.Once shared across read commands. In a parallel test process,
+	// another test may consume the notice first — so we intentionally do
+	// NOT assert on its presence here. The >=80 endpoints assertion alone
+	// proves bundled fallback was reached (Default() has 0 endpoints).
+}
+
+// TestEndpointsCall_FreshInstall_StorageScopeWarns pins the gap-closure
+// for CONT-05: with no on-disk contract, `endpoints call` against a
+// bundled storage-scoped endpoint must still emit the scope-mismatch
+// warning to stderr before dispatching. Pre-02-07, the empty Default()
+// contract produced matchedEndpoint=nil so the warning never fired.
+//
+// Uses GET /{storageZoneName}/{path}/ — a list-files endpoint annotated
+// with key_scope=storage in the bundled contract.
+func TestEndpointsCall_FreshInstall_StorageScopeWarns(t *testing.T) {
+	t.Parallel()
+	cfgDir := t.TempDir() // empty — no contract.json
+	env := map[string]string{
+		"BURROW_CONFIG_DIR": cfgDir,
+		"BUNNY_API_KEY":     "account-key",
+		// no BURROW_CONTRACT_PATH
+	}
+
+	var out, errBuf bytes.Buffer
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &out
+	app.Err = &errBuf
+	app.In = strings.NewReader("")
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		return newResponse(r, 200, "application/json", `{"ok":true}`), nil
+	})}
+
+	code := app.Run(context.Background(), []string{
+		"endpoints", "call", "GET", "/{storageZoneName}/{path}/",
+		"--param", "storageZoneName=test",
+		"--param", "path=files",
+	})
+	if code != 0 {
+		t.Fatalf("expected exit 0, got %d (stderr: %s)", code, errBuf.String())
+	}
+	stderr := errBuf.String()
+	if !strings.Contains(stderr, "Warning: this endpoint requires a") {
+		t.Fatalf("expected scope-mismatch warning, got: %s", stderr)
+	}
+	if !strings.Contains(stderr, "storage") {
+		t.Fatalf("expected warning to mention 'storage' scope, got: %s", stderr)
+	}
+	if !strings.Contains(stderr, "--ignore-scope to suppress this warning") {
+		t.Fatalf("expected warning to mention --ignore-scope, got: %s", stderr)
+	}
 }
