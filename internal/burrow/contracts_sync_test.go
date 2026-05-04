@@ -8,7 +8,9 @@ import (
 	"html"
 	"io"
 	"net/http"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sandwich/burrow/internal/contracts"
@@ -167,152 +169,268 @@ func TestContracts_Sync_ReadMe(t *testing.T) {
 // TestContractsSync_PreservesUserDefined pins TEST-09: when a sync runs
 // over a contract that contains a user_defined=true entry which the
 // upstream also defines (same method+path+base_url), the user entry must
-// survive verbatim. RED until 02-03 (contract-merge) lands Merge() and
-// 02-06 wires it into `contracts sync`.
+// survive verbatim.
 func TestContractsSync_PreservesUserDefined(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-03 (contract-merge) + 02-06 (sync wiring)")
-	/*
-		// Pre-load testdata fixture into the temp config dir.
-		cfgDir := t.TempDir()
-		fixture, err := os.ReadFile("../contracts/testdata/contract_with_user_defined.json")
-		if err != nil {
-			t.Fatalf("read fixture: %v", err)
-		}
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
-			t.Fatalf("write contract: %v", err)
-		}
+	t.Parallel()
 
-		// Build a mock ReadMe SSR root + endpoint page where upstream
-		// re-introduces (GET, /pullzone, https://api.bunny.net) with a
-		// different description.
-		hubURL := "https://docs.example.test/reference/overview"
-		specURL := "https://specs.example.test/spec.json"
-		rootProps := readme.HubProps{
-			APIDefinitions: []readme.APIDefinition{{
-				Filename: "spec.json",
-				URI:      "/branches/1.0/apis/spec.json",
-				Source:   readme.APIDefinitionSource{SyncURL: specURL},
-			}},
-			Sidebar: []readme.SidebarSection{{
-				Title: "API",
-				Pages: []readme.SidebarPage{
-					{Type: "basic", Slug: "overview"},
-					{Type: "endpoint", Slug: "ep"},
-				},
-			}},
-		}
-		spec := `{"openapi":"3.0.0","servers":[{"url":"https://api.bunny.net"}],"paths":{"/pullzone":{"get":{"operationId":"listPullZones","summary":"upstream description"}}}}`
-		// ... mock RoundTripper as in TestContracts_Sync_ReadMe ...
+	cfgDir := t.TempDir()
+	fixture, err := os.ReadFile("../contracts/testdata/contract_with_user_defined.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
+		t.Fatalf("write contract: %v", err)
+	}
 
-		env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
-		var out, errBuf bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = &out
-		app.Err = &errBuf
-		app.Env = func(k string) string { return env[k] }
-		app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-			switch r.URL.String() {
-			case hubURL:
-				return newResponse(r, 200, "text/html", readmeHTML(t, rootProps)), nil
-			case "https://docs.example.test/reference/ep":
-				return newResponse(r, 200, "text/html", readmeHTML(t, readme.HubProps{
-					Document: readme.HubDocument{
-						Type: "endpoint",
-						Slug: "ep",
-						API:  readme.HubAPI{Method: "get", Path: "/pullzone", URI: "/branches/1.0/apis/spec.json"},
-					},
-				})), nil
-			case specURL:
-				return newResponse(r, 200, "application/json", spec), nil
-			}
-			return newResponse(r, 404, "text/plain", "not found"), nil
-		})}
+	hubURL := "https://docs.example.test/reference/overview"
+	specURL := "https://specs.example.test/spec.json"
 
-		if code := app.Run(context.Background(), []string{"contracts", "sync", "--hub-url", hubURL}); code != 0 {
-			t.Fatalf("sync failed: %d (out: %s, err: %s)", code, out.String(), errBuf.String())
-		}
+	rootProps := readme.HubProps{
+		APIDefinitions: []readme.APIDefinition{{
+			Filename: "spec.json",
+			URI:      "/branches/1.0/apis/spec.json",
+			Source:   readme.APIDefinitionSource{SyncURL: specURL},
+		}},
+		Sidebar: []readme.SidebarSection{{
+			Title: "API",
+			Pages: []readme.SidebarPage{
+				{Type: "basic", Slug: "overview"},
+				{Type: "endpoint", Slug: "ep"},
+			},
+		}},
+	}
+	endpointProps := readme.HubProps{
+		Document: readme.HubDocument{
+			Type: "endpoint",
+			Slug: "ep",
+			API:  readme.HubAPI{Method: "get", Path: "/pullzone", URI: "/branches/1.0/apis/spec.json"},
+		},
+	}
+	// Upstream re-introduces (GET, /pullzone, https://api.bunny.net) with a
+	// different description. Without Merge user_defined preservation, this
+	// would overwrite the local description.
+	spec := `{"openapi":"3.0.0","servers":[{"url":"https://api.bunny.net"}],"paths":{"/pullzone":{"get":{"operationId":"listPullZones","summary":"UPSTREAM SHOULD NOT WIN"}}}}`
 
-		got, err := contracts.Load(contractPath)
-		if err != nil {
-			t.Fatalf("Load post-sync: %v", err)
+	env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
+
+	var out, errBuf bytes.Buffer
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &out
+	app.Err = &errBuf
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		switch r.URL.String() {
+		case hubURL:
+			return newResponse(r, 200, "text/html", readmeHTML(t, rootProps)), nil
+		case "https://docs.example.test/reference/ep":
+			return newResponse(r, 200, "text/html", readmeHTML(t, endpointProps)), nil
+		case specURL:
+			return newResponse(r, 200, "application/json", spec), nil
 		}
-		var found *contracts.Endpoint
-		for i := range got.Endpoints {
-			e := &got.Endpoints[i]
-			if e.Method == "GET" && e.Path == "/pullzone" && e.BaseURL == "https://api.bunny.net" {
-				found = e
-			}
+		return newResponse(r, 404, "text/plain", "not found"), nil
+	})}
+
+	if code := app.Run(context.Background(), []string{"contracts", "sync", "--hub-url", hubURL}); code != 0 {
+		t.Fatalf("sync failed: %d (out: %s, err: %s)", code, out.String(), errBuf.String())
+	}
+
+	got, err := contracts.Load(contractPath)
+	if err != nil {
+		t.Fatalf("Load post-sync: %v", err)
+	}
+	var found *contracts.Endpoint
+	for i := range got.Endpoints {
+		e := &got.Endpoints[i]
+		if e.Method == "GET" && e.Path == "/pullzone" && e.BaseURL == "https://api.bunny.net" {
+			found = e
 		}
-		if found == nil {
-			t.Fatalf("user-defined endpoint missing post-sync: %#v", got.Endpoints)
-		}
-		if !found.UserDefined {
-			t.Fatalf("expected UserDefined=true preserved, got %#v", *found)
-		}
-		if found.Description != "USER-DEFINED — must survive sync verbatim" {
-			t.Fatalf("user description was overwritten: %q", found.Description)
-		}
-	*/
+	}
+	if found == nil {
+		t.Fatalf("user-defined endpoint missing post-sync: %#v", got.Endpoints)
+	}
+	if !found.UserDefined {
+		t.Fatalf("expected UserDefined=true preserved, got %#v", *found)
+	}
+	if found.Description != "USER-DEFINED — must survive sync verbatim" {
+		t.Fatalf("user description was overwritten: %q", found.Description)
+	}
 }
 
 // TestContractsSync_DeprecatedMarker pins CONT-04: when a contract
 // already contains an endpoint marked deprecated=true and an upstream
 // sync re-introduces it (same method+path+base_url), the merged entry
-// must have deprecated cleared. RED until 02-03 + 02-06.
+// must have deprecated cleared. Conversely, a non-user-defined local
+// entry that disappears from upstream gets marked Deprecated=true.
 func TestContractsSync_DeprecatedMarker(t *testing.T) {
-	t.Skip("RED — turns GREEN in 02-03 (contract-merge) + 02-06 (sync wiring)")
-	/*
-		cfgDir := t.TempDir()
-		fixture, err := os.ReadFile("../contracts/testdata/contract_with_deprecated.json")
-		if err != nil {
-			t.Fatalf("read fixture: %v", err)
-		}
-		contractPath := filepath.Join(cfgDir, "contract.json")
-		if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
-			t.Fatalf("write contract: %v", err)
-		}
+	t.Parallel()
 
-		hubURL := "https://docs.example.test/reference/overview"
-		specURL := "https://specs.example.test/spec.json"
-		// Upstream re-introduces /legacy/endpoint.
-		spec := `{"openapi":"3.0.0","servers":[{"url":"https://api.bunny.net"}],"paths":{"/legacy/endpoint":{"get":{"operationId":"legacyOp","summary":"resurrected"}}}}`
-		// ... mock root+endpoint+spec as TestContracts_Sync_ReadMe pattern ...
+	cfgDir := t.TempDir()
+	fixture, err := os.ReadFile("../contracts/testdata/contract_with_deprecated.json")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	contractPath := filepath.Join(cfgDir, "contract.json")
+	if err := os.WriteFile(contractPath, fixture, 0o600); err != nil {
+		t.Fatalf("write contract: %v", err)
+	}
 
-		env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
-		var out, errBuf bytes.Buffer
-		app := NewApp(BuildInfo{Version: "test"})
-		app.Out = &out
-		app.Err = &errBuf
-		app.Env = func(k string) string { return env[k] }
-		// (full mock setup elided for brevity — implementer fleshes out)
+	hubURL := "https://docs.example.test/reference/overview"
+	specURL := "https://specs.example.test/spec.json"
 
-		_ = hubURL
-		_ = specURL
-		_ = spec
+	rootProps := readme.HubProps{
+		APIDefinitions: []readme.APIDefinition{{
+			Filename: "spec.json",
+			URI:      "/branches/1.0/apis/spec.json",
+			Source:   readme.APIDefinitionSource{SyncURL: specURL},
+		}},
+		Sidebar: []readme.SidebarSection{{
+			Title: "API",
+			Pages: []readme.SidebarPage{
+				{Type: "basic", Slug: "overview"},
+				{Type: "endpoint", Slug: "ep"},
+			},
+		}},
+	}
+	endpointProps := readme.HubProps{
+		Document: readme.HubDocument{
+			Type: "endpoint",
+			Slug: "ep",
+			API:  readme.HubAPI{Method: "get", Path: "/legacy/endpoint", URI: "/branches/1.0/apis/spec.json"},
+		},
+	}
+	// Upstream re-introduces /legacy/endpoint — should clear the local
+	// deprecated marker.
+	spec := `{"openapi":"3.0.0","servers":[{"url":"https://api.bunny.net"}],"paths":{"/legacy/endpoint":{"get":{"operationId":"legacyOp","summary":"resurrected"}}}}`
 
-		if code := app.Run(context.Background(), []string{"contracts", "sync", "--hub-url", hubURL}); code != 0 {
-			t.Fatalf("sync failed: %d (out: %s, err: %s)", code, out.String(), errBuf.String())
-		}
+	env := map[string]string{"BURROW_CONFIG_DIR": cfgDir}
 
-		got, err := contracts.Load(contractPath)
-		if err != nil {
-			t.Fatalf("Load post-sync: %v", err)
+	var out, errBuf bytes.Buffer
+	app := NewApp(BuildInfo{Version: "test"})
+	app.Out = &out
+	app.Err = &errBuf
+	app.Env = func(k string) string { return env[k] }
+	app.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		switch r.URL.String() {
+		case hubURL:
+			return newResponse(r, 200, "text/html", readmeHTML(t, rootProps)), nil
+		case "https://docs.example.test/reference/ep":
+			return newResponse(r, 200, "text/html", readmeHTML(t, endpointProps)), nil
+		case specURL:
+			return newResponse(r, 200, "application/json", spec), nil
 		}
-		var found *contracts.Endpoint
-		for i := range got.Endpoints {
-			e := &got.Endpoints[i]
-			if e.Path == "/legacy/endpoint" {
-				found = e
-			}
+		return newResponse(r, 404, "text/plain", "not found"), nil
+	})}
+
+	if code := app.Run(context.Background(), []string{"contracts", "sync", "--hub-url", hubURL}); code != 0 {
+		t.Fatalf("sync failed: %d (out: %s, err: %s)", code, out.String(), errBuf.String())
+	}
+
+	got, err := contracts.Load(contractPath)
+	if err != nil {
+		t.Fatalf("Load post-sync: %v", err)
+	}
+	var found *contracts.Endpoint
+	for i := range got.Endpoints {
+		e := &got.Endpoints[i]
+		if e.Path == "/legacy/endpoint" {
+			found = e
 		}
-		if found == nil {
-			t.Fatalf("/legacy/endpoint missing post-sync")
+	}
+	if found == nil {
+		t.Fatalf("/legacy/endpoint missing post-sync; endpoints: %#v", got.Endpoints)
+	}
+	if found.Deprecated {
+		t.Fatalf("expected Deprecated cleared after re-introduction, got %#v", *found)
+	}
+	if found.DeprecatedReason != "" {
+		t.Fatalf("expected DeprecatedReason cleared after re-introduction, got %q", found.DeprecatedReason)
+	}
+
+	// Now also verify the inverse path: load a contract with a non-deprecated
+	// entry, run sync against upstream that doesn't include it, and assert
+	// the entry is preserved with Deprecated=true and a stderr warning.
+	cfgDir2 := t.TempDir()
+	contractPath2 := filepath.Join(cfgDir2, "contract.json")
+	startContract := contracts.Contract{
+		Version: contracts.CurrentVersion,
+		Endpoints: []contracts.Endpoint{
+			{Method: "GET", Path: "/removed", BaseURL: "https://api.bunny.net", KeyScope: "account", Description: "going away"},
+		},
+	}
+	if err := contracts.Save(contractPath2, startContract); err != nil {
+		t.Fatalf("Save start contract: %v", err)
+	}
+
+	// Upstream introduces a different endpoint /something-else; /removed is absent.
+	rootProps2 := readme.HubProps{
+		APIDefinitions: []readme.APIDefinition{{
+			Filename: "spec2.json",
+			URI:      "/branches/1.0/apis/spec2.json",
+			Source:   readme.APIDefinitionSource{SyncURL: specURL},
+		}},
+		Sidebar: []readme.SidebarSection{{
+			Title: "API",
+			Pages: []readme.SidebarPage{
+				{Type: "basic", Slug: "overview"},
+				{Type: "endpoint", Slug: "ep2"},
+			},
+		}},
+	}
+	endpointProps2 := readme.HubProps{
+		Document: readme.HubDocument{
+			Type: "endpoint",
+			Slug: "ep2",
+			API:  readme.HubAPI{Method: "get", Path: "/something-else", URI: "/branches/1.0/apis/spec2.json"},
+		},
+	}
+	spec2 := `{"openapi":"3.0.0","servers":[{"url":"https://api.bunny.net"}],"paths":{"/something-else":{"get":{"operationId":"newOp"}}}}`
+
+	env2 := map[string]string{"BURROW_CONFIG_DIR": cfgDir2}
+	var out2, errBuf2 bytes.Buffer
+	app2 := NewApp(BuildInfo{Version: "test"})
+	app2.Out = &out2
+	app2.Err = &errBuf2
+	app2.Env = func(k string) string { return env2[k] }
+	app2.HTTP = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+		switch r.URL.String() {
+		case hubURL:
+			return newResponse(r, 200, "text/html", readmeHTML(t, rootProps2)), nil
+		case "https://docs.example.test/reference/ep2":
+			return newResponse(r, 200, "text/html", readmeHTML(t, endpointProps2)), nil
+		case specURL:
+			return newResponse(r, 200, "application/json", spec2), nil
 		}
-		if found.Deprecated {
-			t.Fatalf("expected Deprecated cleared after re-introduction, got %#v", *found)
+		return newResponse(r, 404, "text/plain", "not found"), nil
+	})}
+
+	if code := app2.Run(context.Background(), []string{"contracts", "sync", "--hub-url", hubURL}); code != 0 {
+		t.Fatalf("sync2 failed: %d (out: %s, err: %s)", code, out2.String(), errBuf2.String())
+	}
+
+	got2, err := contracts.Load(contractPath2)
+	if err != nil {
+		t.Fatalf("Load post-sync2: %v", err)
+	}
+	var removed *contracts.Endpoint
+	for i := range got2.Endpoints {
+		e := &got2.Endpoints[i]
+		if e.Path == "/removed" {
+			removed = e
 		}
-	*/
+	}
+	if removed == nil {
+		t.Fatalf("/removed should be preserved (deprecated marker) post-sync; endpoints: %#v", got2.Endpoints)
+	}
+	if !removed.Deprecated {
+		t.Fatalf("expected /removed to be marked Deprecated=true, got %#v", *removed)
+	}
+	if removed.DeprecatedReason == "" {
+		t.Fatalf("expected DeprecatedReason to be set on /removed")
+	}
+	if !strings.Contains(errBuf2.String(), "no longer in upstream — marked deprecated") {
+		t.Fatalf("expected stderr warning about deprecated marker; got: %q", errBuf2.String())
+	}
 }
 
 func readmeHTML(t *testing.T, props any) string {

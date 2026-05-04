@@ -326,9 +326,9 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						return err
 					}
 
+					var upstreamCollected []contracts.Endpoint
+					var upstreamSources []contracts.Source
 					totalImported := 0
-					totalAdded := 0
-					totalUpdated := 0
 
 					for _, sec := range rootProps.Sidebar {
 						overviewURL := hubURL
@@ -376,13 +376,11 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 							return cli.ExitCodeError{Code: cli.ExitError, Err: err}
 						}
 
-						added, updated := contract.UpsertEndpoints(endpoints)
+						upstreamCollected = append(upstreamCollected, endpoints...)
 						totalImported += len(endpoints)
-						totalAdded += added
-						totalUpdated += updated
 
 						if strings.TrimSpace(sourceID) != "" {
-							contract.UpsertSource(contracts.Source{
+							upstreamSources = append(upstreamSources, contracts.Source{
 								URL:       sourceID,
 								FetchedAt: a.Now().UTC(),
 								SHA256:    sha,
@@ -390,6 +388,22 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						}
 					}
 
+					upstream := contracts.Contract{
+						Version:   contracts.CurrentVersion,
+						UpdatedAt: a.Now().UTC(),
+						Endpoints: upstreamCollected,
+						Sources:   upstreamSources,
+					}
+					merged, report := contracts.Merge(contract, upstream, contracts.MergeOpts{PreserveDeprecated: true})
+
+					for _, ref := range report.UpstreamReplaced {
+						_, _ = fmt.Fprintf(a.Err, "Warning: %s %s @ %s changed upstream — local entry replaced\n", ref.Method, ref.Path, ref.BaseURL)
+					}
+					for _, ref := range report.Deprecated {
+						_, _ = fmt.Fprintf(a.Err, "Warning: %s %s @ %s no longer in upstream — marked deprecated\n", ref.Method, ref.Path, ref.BaseURL)
+					}
+
+					contract = merged
 					contract.UpdatedAt = a.Now().UTC()
 					if err := contracts.Validate(contract); err != nil {
 						return cli.ExitCodeError{Code: cli.ExitError, Err: err}
@@ -397,6 +411,8 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 					if err := contracts.Save(syncPath, contract); err != nil {
 						return err
 					}
+					totalAdded := len(report.Added)
+					totalUpdated := len(report.UpstreamReplaced) + len(report.UndeprecatedAgain)
 					_, _ = fmt.Fprintf(a.Out, "Imported %d endpoints (%d added, %d updated)\n", totalImported, totalAdded, totalUpdated)
 					_, _ = fmt.Fprintf(a.Out, "Wrote %s\n", syncPath)
 					return nil
