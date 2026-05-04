@@ -147,3 +147,69 @@ func TestRunner_InterspersedFlagsForLeafCommands(t *testing.T) {
 	}
 }
 
+// TestRunner_HiddenCommandNotInRootHelp pins D-07: a Command with
+// Hidden:true is filtered from `printRootHelp` (both grouped sections
+// and the Other fallback). Visible commands still render.
+func TestRunner_HiddenCommandNotInRootHelp(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+	var errBuf bytes.Buffer
+	r := Runner{
+		Name:    "burrow",
+		Summary: "test",
+		Out:     &out,
+		Err:     &errBuf,
+		Commands: []*Command{
+			{Name: "visible", Summary: "visible-cmd", Run: func(ctx context.Context, args []string) error { return nil }},
+			{Name: "__hidden", Summary: "hidden-cmd", Hidden: true, Run: func(ctx context.Context, args []string) error { return nil }},
+		},
+	}
+
+	code := r.Run(context.Background(), []string{"--help"})
+	if code != ExitOK {
+		t.Fatalf("expected ExitOK, got %d", code)
+	}
+	got := out.String()
+	if !bytes.Contains(out.Bytes(), []byte("visible")) {
+		t.Fatalf("expected visible command in help, got: %s", got)
+	}
+	if bytes.Contains(out.Bytes(), []byte("__hidden")) {
+		t.Fatalf("D-07: hidden command must NOT appear in root help, got: %s", got)
+	}
+}
+
+// TestRunner_HiddenCommandStillRoutable pins D-07 second half: Hidden
+// only suppresses the help listing; the command must still be reachable
+// via `burrow <name>` dispatch.
+func TestRunner_HiddenCommandStillRoutable(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+	var errBuf bytes.Buffer
+	r := Runner{
+		Name:    "burrow",
+		Summary: "test",
+		Out:     &out,
+		Err:     &errBuf,
+		Commands: []*Command{
+			{
+				Name:    "__hidden",
+				Summary: "hidden-cmd",
+				Hidden:  true,
+				Run: func(ctx context.Context, args []string) error {
+					_, _ = out.WriteString("ok")
+					return nil
+				},
+			},
+		},
+	}
+
+	code := r.Run(context.Background(), []string{"__hidden"})
+	if code != ExitOK {
+		t.Fatalf("expected ExitOK, got %d (stderr=%s)", code, errBuf.String())
+	}
+	if got := out.String(); !bytes.Contains([]byte(got), []byte("ok")) {
+		t.Fatalf("expected hidden command to run, got %q", got)
+	}
+}

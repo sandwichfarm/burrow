@@ -38,6 +38,11 @@ type Command struct {
 	Flags       func(fs *flag.FlagSet)
 	Run         func(ctx context.Context, args []string) error
 	Subcommands []*Command
+	// Hidden suppresses this command from `burrow --help` output (both
+	// grouped sections and the Other fallback). The command remains
+	// fully routable via `burrow <name>`. Used for internal helpers
+	// like `__complete` (D-07).
+	Hidden bool
 }
 
 type Runner struct {
@@ -312,10 +317,15 @@ func (r Runner) printRootHelp() {
 	for _, g := range rootHelpGroups {
 		var present []*Command
 		for _, n := range g.Commands {
-			if c, ok := byName[n]; ok {
-				present = append(present, c)
-				placed[n] = true
+			c, ok := byName[n]
+			if !ok {
+				continue
 			}
+			placed[n] = true
+			if c.Hidden {
+				continue // routable but suppressed from --help (D-07)
+			}
+			present = append(present, c)
 		}
 		if len(present) == 0 {
 			continue
@@ -330,12 +340,10 @@ func (r Runner) printRootHelp() {
 	// Fallback: any command not assigned to a group renders under "Other".
 	var leftover []*Command
 	for _, c := range r.Commands {
-		if c == nil {
+		if c == nil || placed[c.Name] || c.Hidden {
 			continue
 		}
-		if !placed[c.Name] {
-			leftover = append(leftover, c)
-		}
+		leftover = append(leftover, c)
 	}
 	if len(leftover) > 0 {
 		sort.Slice(leftover, func(i, j int) bool { return leftover[i].Name < leftover[j].Name })
