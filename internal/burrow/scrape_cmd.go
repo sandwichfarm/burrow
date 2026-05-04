@@ -268,7 +268,7 @@ func scrapeCommand(a *App, deps appDeps) *cli.Command {
 						}
 
 						contract.UpdatedAt = a.Now().UTC()
-						contract.UpsertSource(contracts.Source{
+						contract.UpsertSource(contracts.SourceSpec{
 							URL:       job.URL,
 							FetchedAt: job.StartedAt,
 							SHA256:    sha,

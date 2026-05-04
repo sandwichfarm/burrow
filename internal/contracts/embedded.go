@@ -34,11 +34,11 @@ func BundledRaw() []byte {
 	return bundledContractRaw
 }
 
-// BundledSource returns the static Source identifier for the embedded
+// BundledSource returns the static SourceSpec identifier for the embedded
 // contract. Used by `doctor` and the resolution chain to tell the user
 // what they're looking at when no on-disk contract is found.
-func BundledSource() Source {
-	return Source{
+func BundledSource() SourceSpec {
+	return SourceSpec{
 		URL: "embedded://internal/contracts/data/contract.json",
 	}
 }

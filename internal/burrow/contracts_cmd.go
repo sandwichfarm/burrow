@@ -220,7 +220,7 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 					added, updated := contract.UpsertEndpoints(endpoints)
 					contract.UpdatedAt = a.Now().UTC()
 					if sourceID != "" {
-						contract.UpsertSource(contracts.Source{
+						contract.UpsertSource(contracts.SourceSpec{
 							URL:       sourceID,
 							FetchedAt: contract.UpdatedAt,
 							SHA256:    sha,
@@ -327,7 +327,7 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 					}
 
 					var upstreamCollected []contracts.Endpoint
-					var upstreamSources []contracts.Source
+					var upstreamSources []contracts.SourceSpec
 					totalImported := 0
 
 					for _, sec := range rootProps.Sidebar {
@@ -380,7 +380,7 @@ func contractsCommand(a *App, deps appDeps) *cli.Command {
 						totalImported += len(endpoints)
 
 						if strings.TrimSpace(sourceID) != "" {
-							upstreamSources = append(upstreamSources, contracts.Source{
+							upstreamSources = append(upstreamSources, contracts.SourceSpec{
 								URL:       sourceID,
 								FetchedAt: a.Now().UTC(),
 								SHA256:    sha,

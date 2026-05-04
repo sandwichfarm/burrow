@@ -18,11 +18,16 @@ type Contract struct {
 	Version   int       `json:"version"`
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 
-	Sources   []Source   `json:"sources,omitempty"`
-	Endpoints []Endpoint `json:"endpoints,omitempty"`
+	Sources   []SourceSpec `json:"sources,omitempty"`
+	Endpoints []Endpoint   `json:"endpoints,omitempty"`
 }
 
-type Source struct {
+// SourceSpec records provenance for an OpenAPI/Swagger spec that
+// contributed to this contract. Distinct from Source (the resolution-chain
+// origin enum in resolution.go) — SourceSpec describes WHERE the contract's
+// content came from upstream, while Source describes which step of the
+// resolution chain matched at load time.
+type SourceSpec struct {
 	URL       string    `json:"url"`
 	FetchedAt time.Time `json:"fetched_at,omitempty"`
 	SHA256    string    `json:"sha256,omitempty"`
@@ -176,7 +181,7 @@ func (c *Contract) UpsertEndpoints(endpoints []Endpoint) (added int, updated int
 	return added, updated
 }
 
-func (c *Contract) UpsertSource(s Source) {
+func (c *Contract) UpsertSource(s SourceSpec) {
 	if c == nil {
 		return
 	}
