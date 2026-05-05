@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
-status: milestone_complete
+status: completed
 stopped_at: Completed 05-10-PLAN.md (REL-08, CICD-03, TEST-10 closed — Phase 5 mechanically complete)
-last_updated: "2026-05-05T10:23:32.196Z"
+last_updated: "2026-05-05T11:14:25.224Z"
 last_activity: 2026-05-05
 progress:
   total_phases: 5
-  completed_phases: 6
+  completed_phases: 5
   total_plans: 39
   completed_plans: 39
-  percent: 120
+  percent: 100
 ---
 
 # Project State
@@ -213,3 +213,27 @@ None yet.
 Last session: 2026-05-05T10:23:15.861Z
 Stopped at: Completed 05-10-PLAN.md (REL-08, CICD-03, TEST-10 closed — Phase 5 mechanically complete)
 Resume file: None
+
+## Deferred Items
+
+Items acknowledged and deferred at v1.0.0 milestone close on 2026-05-05:
+
+| Category | Phase | Item | Status |
+|----------|-------|------|--------|
+| HUMAN-UAT | 01 | 100MB stream truncation manual test | partial |
+| HUMAN-UAT | 01 | Per-host rate-limit live test against real API | partial |
+| HUMAN-UAT | 01 | Each credential-store backend failure-mode walkthrough | partial |
+| HUMAN-UAT | 02 | Maintainer regen pipeline gap-3 | partial |
+| HUMAN-UAT | 02 | CONT-02 re-author from 5 official OpenAPI specs only | partial |
+| HUMAN-UAT | 02 | CONT-04 sync merge-with-user_defined CI exercise | partial |
+| HUMAN-UAT | 05 | Create sandwich/homebrew-tap repo + HOMEBREW_TAP_GITHUB_TOKEN | partial |
+| HUMAN-UAT | 05 | AUR account, SSH key, AUR_KEY secret | partial |
+| HUMAN-UAT | 05 | sandwich/scoop-bucket repo + SCOOP_GITHUB_TOKEN | partial |
+| HUMAN-UAT | 05 | Branch protection on main per CONTRIBUTING.md | partial |
+| HUMAN-UAT | 05 | Goreleaser snapshot dry-run before tagging v1.0.0 | partial |
+| HUMAN-UAT | 05 | Tag v1.0.0 and observe end-to-end release pipeline | partial |
+| HUMAN-UAT | 05 | Cosign verify-blob on a published archive | partial |
+| HUMAN-UAT | 05 | Substitute YYYY-MM-DD placeholder in CHANGELOG.md | partial |
+| Verification | 01 | 01-VERIFICATION.md status | human_needed |
+| Verification | 02 | 02-VERIFICATION.md status | human_needed |
+| Verification | 05 | 05-VERIFICATION.md status | human_needed |
