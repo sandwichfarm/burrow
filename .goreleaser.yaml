@@ -1,0 +1,188 @@
+version: 2
+
+project_name: burrow
+
+before:
+  hooks:
+    - go mod tidy
+    - go mod download
+    - make manpages
+
+builds:
+  - id: burrow
+    main: ./cmd/burrow
+    binary: burrow
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.ShortCommit}}
+      - -X main.date={{.CommitDate}}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: default
+    ids:
+      - burrow
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- .Version }}_
+      {{- .Os }}_
+      {{- .Arch }}
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
+      - src: man/man1/burrow.1
+        dst: man/man1/burrow.1
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot-{{ .ShortCommit }}"
+
+sboms:
+  - id: archive
+    artifacts: archive
+    documents:
+      - "{{ .ArtifactName }}.sbom.json"
+    cmd: syft
+    args: ["$artifact", "--output", "spdx-json=$document"]
+
+signs:
+  - id: cosign-keyless
+    cmd: cosign
+    args:
+      - "sign-blob"
+      - "--yes"
+      - "--output-certificate=${certificate}"
+      - "--output-signature=${signature}"
+      - "${artifact}"
+    artifacts: all
+    output: true
+    signature: "${artifact}.sig"
+    certificate: "${artifact}.crt"
+    env:
+      - COSIGN_EXPERIMENTAL=1
+
+changelog:
+  use: github
+  sort: asc
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\(.+\))??!?:.+$'
+      order: 0
+    - title: Bug fixes
+      regexp: '^.*?fix(\(.+\))??!?:.+$'
+      order: 1
+    - title: Documentation
+      regexp: '^.*?docs(\(.+\))??!?:.+$'
+      order: 2
+    - title: Tests
+      regexp: '^.*?test(\(.+\))??!?:.+$'
+      order: 3
+    - title: Other
+      order: 999
+  filters:
+    exclude:
+      - "^Merge "
+      - "^chore"
+
+release:
+  github:
+    owner: sandwich
+    name: burrow
+  draft: false
+  prerelease: auto
+  name_template: "v{{ .Version }}"
+  header: |
+    ## burrow v{{ .Version }}
+
+    See [CHANGELOG.md](https://github.com/sandwich/burrow/blob/main/CHANGELOG.md) for the curated highlight list.
+
+    ### Verification
+
+    Each archive ships with:
+    - `*.sig` + `*.crt` — cosign keyless signature (Sigstore Fulcio CA, GitHub OIDC issuer)
+    - `*.sbom.json` — SPDX SBOM
+    - `checksums.txt` — SHA-256 over all artifacts
+
+    Verify a download:
+    ```
+    cosign verify-blob \
+      --certificate burrow_{{ .Version }}_<os>_<arch>.<ext>.crt \
+      --signature  burrow_{{ .Version }}_<os>_<arch>.<ext>.sig \
+      --certificate-identity-regexp 'https://github\.com/sandwich/burrow/' \
+      --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+      burrow_{{ .Version }}_<os>_<arch>.<ext>
+    ```
+
+homebrew_casks:
+  - name: burrow
+    repository:
+      owner: sandwich
+      name: homebrew-tap
+      branch: main
+    homepage: "https://github.com/sandwich/burrow"
+    description: "Bunny.net CLI — typed, contract-driven, scriptable"
+    license: MIT
+    binary: burrow
+    completions:
+      bash: completions/burrow.bash
+      zsh: completions/_burrow
+      fish: completions/burrow.fish
+    manpages:
+      - man/man1/burrow.1
+    commit_author:
+      name: goreleaser-bot
+      email: bot@goreleaser.com
+    skip_upload: auto
+
+aurs:
+  - name: burrow-bin
+    homepage: "https://github.com/sandwich/burrow"
+    description: "Bunny.net CLI — typed, contract-driven, scriptable"
+    maintainers:
+      - "sandwich <sandwich.farm@protonmail.com>"
+    license: MIT
+    private_key: "{{ .Env.AUR_KEY }}"
+    git_url: "ssh://aur@aur.archlinux.org/burrow-bin.git"
+    skip_upload: auto
+    package: |-
+      install -Dm755 burrow "${pkgdir}/usr/bin/burrow"
+      install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/burrow/LICENSE"
+      install -Dm644 README.md "${pkgdir}/usr/share/doc/burrow/README.md"
+      install -Dm644 CHANGELOG.md "${pkgdir}/usr/share/doc/burrow/CHANGELOG.md"
+      install -Dm644 man/man1/burrow.1 "${pkgdir}/usr/share/man/man1/burrow.1"
+
+scoops:
+  - name: burrow
+    repository:
+      owner: sandwich
+      name: scoop-bucket
+      branch: main
+    homepage: "https://github.com/sandwich/burrow"
+    description: "Bunny.net CLI — typed, contract-driven, scriptable"
+    license: MIT
+    commit_author:
+      name: goreleaser-bot
+      email: bot@goreleaser.com
+    skip_upload: auto
