@@ -50,7 +50,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [ ] **REL-04**: A Homebrew tap (`sandwich/homebrew-tap`) is updated automatically on release via goreleaser's `homebrew_casks` block; `brew install sandwich/tap/burrow` works on macOS and Linux.
 - [ ] **REL-05**: An AUR `PKGBUILD` is published automatically on release via goreleaser's `aurs` block; `yay -S burrow` works on Arch.
 - [ ] **REL-06**: A Scoop manifest is published automatically on release via goreleaser's `scoops` block; `scoop install burrow` works on Windows.
-- [ ] **REL-07**: Manpages are generated at build time (via `muesli/mango` or equivalent) and ship in the goreleaser archives so package managers install them automatically.
+- [x] **REL-07**: Manpages are generated at build time (via `muesli/mango` or equivalent) and ship in the goreleaser archives so package managers install them automatically.
 - [ ] **REL-08**: The release workflow asserts `./burrow version` (and `--version` flag if any) reports a string equal to the git tag — version drift fails the release.
 
 ### OSS Hygiene — License, Contribution, Security
@@ -157,7 +157,7 @@ Populated by the roadmapper (2026-05-03).
 | REL-04 | Phase 5 | Pending |
 | REL-05 | Phase 5 | Pending |
 | REL-06 | Phase 5 | Pending |
-| REL-07 | Phase 5 | Pending |
+| REL-07 | Phase 5 | Complete |
 | REL-08 | Phase 5 | Pending |
 | HYG-01 | Phase 5 | Complete |
 | HYG-02 | Phase 5 | Pending |

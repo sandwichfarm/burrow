@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 05-05-PLAN.md (CICD-01 lint config half closed: .golangci.yml v2 with 7 linters at repo root)"
-last_updated: "2026-05-05T09:59:54.078Z"
+stopped_at: "Completed 05-06-PLAN.md (REL-07 build-time mango tracking via tools.go + //go:build tools)"
+last_updated: "2026-05-05T10:05:35.720Z"
 last_activity: 2026-05-05
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 39
-  completed_plans: 34
-  percent: 87
+  completed_plans: 35
+  percent: 90
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 05 (oss-hygiene-release-cicd) — EXECUTING
-Plan: 6 of 11
+Plan: 7 of 11
 Status: Ready to execute
 Last activity: 2026-05-05
 
-Progress: [█████████░] 87%
+Progress: [█████████░] 90%
 
 ## Performance Metrics
 
@@ -85,6 +85,7 @@ Progress: [█████████░] 87%
 | Phase 05-oss-hygiene-release-cicd P03 | 1m22s | 1 tasks | 1 files |
 | Phase 05-oss-hygiene-release-cicd P04 | 54s | 1 tasks | 1 files |
 | Phase 05-oss-hygiene-release-cicd P05 | 34s | 1 tasks | 1 files |
+| Phase 05-oss-hygiene-release-cicd P06 | 4 min | 1 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -172,6 +173,8 @@ Recent decisions affecting current work:
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-04: README install pattern: H2 Install -> per-channel H3 (Homebrew, AUR, Scoop, Pre-built binary, From source); source-build path demoted to last H3 with H4 sub-sections; cosign verify-blob recipe uses --certificate-identity-regexp (regexp, not exact) so verify recipe stays valid across release tags
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-05: golangci-lint v2 schema chosen — formatters block (gofmt, goimports) split from linters block per v2 spec; default: none + explicit enable list ensures only the 7 CONTEXT.md-locked linters run
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-05: max-issues-per-linter: 0 and max-same-issues: 0 set explicitly to override golangci-lint default 3-same-issue cap — CI surfaces every violation
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-06: Corrected mango import paths — github.com/muesli/mango/mcobra and /mpkg do not exist as packages under mango v0.2.0; cobra adapter is the standalone github.com/muesli/mango-cobra v1.3.0 module, mpkg has no upstream module. Used go mod tidy -tags=tools to keep build-tagged blank imports as direct requires rather than indirect.
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-06: //go:build tools constraint verified to keep mango ecosystem out of cmd/burrow runtime closure — go list -deps ./cmd/burrow | grep muesli returns 0; v1 binary remains stdlib + golang.org/x/net only.
 
 ### Pending Todos
 
@@ -186,6 +189,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-05T09:59:54.071Z
-Stopped at: Completed 05-05-PLAN.md (CICD-01 lint config half closed: .golangci.yml v2 with 7 linters at repo root)
+Last session: 2026-05-05T10:05:27.503Z
+Stopped at: Completed 05-06-PLAN.md (REL-07 build-time mango tracking via tools.go + //go:build tools)
 Resume file: None
