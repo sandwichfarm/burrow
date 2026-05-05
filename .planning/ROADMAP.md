@@ -174,7 +174,7 @@ the license is decided.
 - [x] 05-00-PLAN.md — Wave 0: LICENSE (MIT) at repo root (HYG-01)
 - [x] 05-01-PLAN.md — Wave 0: CONTRIBUTING.md + CODE_OF_CONDUCT.md + SECURITY.md (HYG-02..04, CICD-04 doc half)
 - [x] 05-02-PLAN.md — Wave 0: GitHub issue forms + PR template (HYG-05)
-- [ ] 05-03-PLAN.md — Wave 0: CHANGELOG.md with hand-written [1.0.0] (HYG-06)
+- [x] 05-03-PLAN.md — Wave 0: CHANGELOG.md with hand-written [1.0.0] (HYG-06)
 - [ ] 05-04-PLAN.md — Wave 0: README.md Install section update (HYG-01 surface)
 - [ ] 05-05-PLAN.md — Wave 1: .golangci.yml v2 with 7 linters (CICD-01)
 - [ ] 05-06-PLAN.md — Wave 1: tools.go (//go:build tools) + mango build-time dep (REL-07)
@@ -197,7 +197,7 @@ the license is decided.
 | 2. Contract Bundling + Key Scope | 0/0 | Not started | - |
 | 3. Output Formatter + UX Polish | 0/0 | Not started | - |
 | 4. Shell Completions | 0/3 | Not started | - |
-| 5. OSS Hygiene + Release Infrastructure + CI/CD | 0/0 | Not started | - |
+| 5. OSS Hygiene + Release Infrastructure + CI/CD | 4/11 | In Progress|  |
 
 ---
 
