@@ -1,0 +1,97 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+# REQUIRED for cosign keyless OIDC + GitHub release publishing.
+# id-token: write   → cosign requests an OIDC token from GitHub for Sigstore Fulcio
+# contents: write   → goreleaser publishes the GitHub release (uploads archives)
+permissions:
+  id-token: write
+  contents: write
+
+# Required external secrets (configured by maintainer in repo Settings → Secrets):
+#   HOMEBREW_TAP_GITHUB_TOKEN  PAT (classic, repo scope) for sandwich/homebrew-tap
+#   AUR_KEY                    SSH private key for AUR (account: maintainer's AUR account)
+#   SCOOP_GITHUB_TOKEN         PAT (classic, repo scope) for sandwich/scoop-bucket
+# Without these, the goreleaser distribution channels (brews/aurs/scoops) will fail.
+# Required external accounts/repos:
+#   github.com/sandwich/homebrew-tap   (Homebrew tap repo — must exist)
+#   AUR account                         (PKGBUILD push target — maintainer-managed)
+#   github.com/sandwich/scoop-bucket    (Scoop bucket repo — auto-created by goreleaser on first push)
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (full history for changelog generation)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go 1.22
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: true
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: "v2.4.1"
+
+      - name: Install syft
+        uses: anchore/sbom-action/download-syft@v0
+        with:
+          syft-version: "v1.18.1"
+
+      # TEST-10: assert binary version matches the git tag BEFORE running goreleaser.
+      # Builds the burrow binary with the same ldflags goreleaser will use, then
+      # checks `burrow version | head -1` contains the tag (without leading v).
+      # Failing this step fails the workflow before any artifacts are uploaded
+      # or distribution channels are touched.
+      - name: TEST-10 — assert version-drift
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          echo "Tag: ${TAG}"
+          echo "Expected binary version: ${VERSION}"
+
+          # Build with the same -X main.version pattern goreleaser uses.
+          mkdir -p bin
+          go build \
+            -ldflags="-s -w -X main.version=${VERSION} -X main.commit=$(git rev-parse --short HEAD) -X main.date=$(git log -1 --format=%cI)" \
+            -o bin/burrow ./cmd/burrow
+
+          # Single-line output: "burrow <version> (commit <commit>, built <date>)"
+          OUT=$(./bin/burrow version | head -1)
+          echo "Got: ${OUT}"
+
+          if ! echo "${OUT}" | grep -q "${VERSION}"; then
+            echo "::error::version-drift: binary version did not contain tag ${VERSION}"
+            echo "::error::Output was: ${OUT}"
+            exit 1
+          fi
+
+          echo "Version assertion PASSED: binary reports ${VERSION}"
+
+      - name: Generate manpages (pre-flight)
+        run: make manpages
+
+      - name: goreleaser release
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          SCOOP_GITHUB_TOKEN: ${{ secrets.SCOOP_GITHUB_TOKEN }}
+          AUR_KEY: ${{ secrets.AUR_KEY }}
+          # Cosign keyless mode — uses OIDC token from `permissions: id-token: write` above
+          COSIGN_EXPERIMENTAL: "1"
