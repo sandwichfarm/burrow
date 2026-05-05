@@ -56,9 +56,9 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 ### OSS Hygiene — License, Contribution, Security
 
 - [x] **HYG-01**: Repository root contains a `LICENSE` file with a chosen permissive license (decision: MIT vs Apache-2.0 — finalized before Phase 5 begins).
-- [ ] **HYG-02**: `CONTRIBUTING.md` documents the local dev loop, how to run tests, the commit/PR conventions, and where to file bugs.
-- [ ] **HYG-03**: `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) is present.
-- [ ] **HYG-04**: `SECURITY.md` documents private vulnerability disclosure (GitHub's private security advisories enabled on the repo).
+- [x] **HYG-02**: `CONTRIBUTING.md` documents the local dev loop, how to run tests, the commit/PR conventions, and where to file bugs.
+- [x] **HYG-03**: `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) is present.
+- [x] **HYG-04**: `SECURITY.md` documents private vulnerability disclosure (GitHub's private security advisories enabled on the repo).
 - [x] **HYG-05**: `.github/ISSUE_TEMPLATE/` contains bug-report and feature-request templates; `.github/PULL_REQUEST_TEMPLATE.md` exists.
 - [x] **HYG-06**: `CHANGELOG.md` follows the Keep a Changelog format and is updated as part of every PR that changes user-visible behavior. The first entry is `[1.0.0]` on the v1 release date.
 
@@ -67,7 +67,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [x] **CICD-01**: A `.github/workflows/ci.yml` runs on every push and PR: `go test ./...` (with `-race` on linux), `golangci-lint v2` against the project config, and `govulncheck v1` against the source.
 - [x] **CICD-02**: CI runs the test suite on linux, macOS, and Windows runners (matrix), so platform-specific code paths (credential stores, path handling) are covered.
 - [x] **CICD-03**: A `.github/workflows/release.yml` triggers on `v*` tag push and runs goreleaser end-to-end with `permissions: id-token: write` for cosign keyless signing.
-- [ ] **CICD-04**: Failing CI blocks merge to `main` (branch protection rule documented in CONTRIBUTING.md, configured on the repo).
+- [x] **CICD-04**: Failing CI blocks merge to `main` (branch protection rule documented in CONTRIBUTING.md, configured on the repo). [Documentation half done in Phase 5; configuration half is maintainer-only via GitHub UI — tracked in 05-HUMAN-UAT.md item 4.]
 
 ### Test Suite — Coverage of New Surfaces and Pitfall Mitigations
 
@@ -160,15 +160,15 @@ Populated by the roadmapper (2026-05-03).
 | REL-07 | Phase 5 | Complete |
 | REL-08 | Phase 5 | Complete |
 | HYG-01 | Phase 5 | Complete |
-| HYG-02 | Phase 5 | Pending |
-| HYG-03 | Phase 5 | Pending |
-| HYG-04 | Phase 5 | Pending |
+| HYG-02 | Phase 5 | Complete |
+| HYG-03 | Phase 5 | Complete |
+| HYG-04 | Phase 5 | Complete |
 | HYG-05 | Phase 5 | Complete |
 | HYG-06 | Phase 5 | Complete |
 | CICD-01 | Phase 5 | Complete |
 | CICD-02 | Phase 5 | Complete |
 | CICD-03 | Phase 5 | Complete |
-| CICD-04 | Phase 5 | Pending |
+| CICD-04 | Phase 5 | Complete (doc half — maintainer config tracked in HUMAN-UAT) |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 1 | Complete |
 | TEST-03 | Phase 3 | Complete |
