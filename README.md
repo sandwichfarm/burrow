@@ -2,23 +2,65 @@
 
 `burrow` is a Bunny.net CLI written in Go.
 
-## Install (from source)
+## Install
 
-### Prerequisites
+### macOS / Linux (Homebrew)
+
+```sh
+brew install sandwich/tap/burrow
+```
+
+### Arch Linux (AUR)
+
+```sh
+yay -S burrow
+# or with paru:
+paru -S burrow
+```
+
+### Windows (Scoop)
+
+```sh
+scoop bucket add sandwich https://github.com/sandwich/scoop-bucket
+scoop install burrow
+```
+
+### Pre-built binary (GitHub Releases)
+
+Download the archive for your OS/arch from [Releases](https://github.com/sandwich/burrow/releases/latest), extract, and place `burrow` on your `$PATH`. Each release ships:
+
+- SHA-256 checksums (`checksums.txt`)
+- cosign signatures (`*.sig` + `*.crt`) — verify with [`cosign verify-blob`](https://docs.sigstore.dev/cosign/verifying/verify/)
+- SPDX SBOMs (`*.sbom.json`) per archive
+
+Verify a download:
+
+```sh
+cosign verify-blob \
+  --certificate burrow_<version>_<os>_<arch>.<ext>.crt \
+  --signature  burrow_<version>_<os>_<arch>.<ext>.sig \
+  --certificate-identity-regexp 'https://github\.com/sandwich/burrow/' \
+  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+  burrow_<version>_<os>_<arch>.<ext>
+```
+
+### From source
+
+#### Prerequisites
 
 - Go 1.21 or newer
 - `git`
 - `make` (optional — only needed for the Makefile targets)
 - Linux only, optional credential helpers: `libsecret` (`secret-tool`) or `pass`
 
-### Clone
+#### Clone
 
 ```sh
 git clone https://github.com/sandwich/burrow.git
 cd burrow
 ```
 
-### Build
+#### Build
 
 Plain `go build`:
 
@@ -40,14 +82,14 @@ The Makefile injects version metadata via `-ldflags`. Override at build time:
 make build VERSION=v0.1.0
 ```
 
-### Test
+#### Test
 
 ```sh
 make test           # go test ./...
 make coverage       # writes coverage.out and prints a function summary
 ```
 
-### Install
+#### Install
 
 Install the `burrow` binary to your `$GOBIN` (or `$GOPATH/bin`, default `~/go/bin`):
 
@@ -72,7 +114,7 @@ echo 'export PATH="$(go env GOPATH)/bin:$PATH"' >> ~/.zshrc && exec zsh
 fish_add_path (go env GOPATH)/bin
 ```
 
-### Optional analyzer binary
+#### Optional analyzer binary
 
 The contracts/scrape pipeline can use a companion analyzer at `cmd/burrow-analyzer`:
 
