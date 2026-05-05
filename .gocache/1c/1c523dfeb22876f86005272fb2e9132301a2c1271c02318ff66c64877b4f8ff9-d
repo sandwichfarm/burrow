@@ -1,7 +1,0 @@
-# test log
-getenv TMPDIR
-stat /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestSaveLoad_RoundTrip2389576440/001
-open /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestSaveLoad_RoundTrip2389576440/001/contract.json.tmp
-stat /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestSaveLoad_RoundTrip2389576440/001/contract.json
-open /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T/TestSaveLoad_RoundTrip2389576440/001/contract.json
-open /var/folders/g8/w4qrj6k57hx_3lg6ltc1k70w0000gn/T
