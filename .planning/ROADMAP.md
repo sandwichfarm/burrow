@@ -175,7 +175,7 @@ the license is decided.
 - [x] 05-01-PLAN.md — Wave 0: CONTRIBUTING.md + CODE_OF_CONDUCT.md + SECURITY.md (HYG-02..04, CICD-04 doc half)
 - [x] 05-02-PLAN.md — Wave 0: GitHub issue forms + PR template (HYG-05)
 - [x] 05-03-PLAN.md — Wave 0: CHANGELOG.md with hand-written [1.0.0] (HYG-06)
-- [ ] 05-04-PLAN.md — Wave 0: README.md Install section update (HYG-01 surface)
+- [x] 05-04-PLAN.md — Wave 0: README.md Install section update (HYG-01 surface)
 - [ ] 05-05-PLAN.md — Wave 1: .golangci.yml v2 with 7 linters (CICD-01)
 - [ ] 05-06-PLAN.md — Wave 1: tools.go (//go:build tools) + mango build-time dep (REL-07)
 - [ ] 05-07-PLAN.md — Wave 2: .github/workflows/ci.yml matrix test+lint+vuln (CICD-01, CICD-02)
