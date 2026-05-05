@@ -9,3 +9,7 @@
 # release archives by goreleaser — never committed to source).
 /man/
 
+# Generated shell completions (built on demand via `make completions`;
+# bundled in release archives by goreleaser — never committed to source).
+/completions/
+

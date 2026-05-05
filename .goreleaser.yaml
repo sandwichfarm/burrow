@@ -7,6 +7,8 @@ before:
     - go mod tidy
     - go mod download
     - make manpages
+    - make build
+    - make completions
 
 builds:
   - id: burrow
@@ -51,6 +53,12 @@ archives:
       - CHANGELOG.md
       - src: man/man1/burrow.1
         dst: man/man1/burrow.1
+      - src: completions/burrow.bash
+        dst: completions/burrow.bash
+      - src: completions/_burrow
+        dst: completions/_burrow
+      - src: completions/burrow.fish
+        dst: completions/burrow.fish
 
 checksum:
   name_template: "checksums.txt"
