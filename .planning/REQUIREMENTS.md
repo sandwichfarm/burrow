@@ -65,7 +65,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 ### CI / CD — Quality Gates and Release Automation
 
 - [x] **CICD-01**: A `.github/workflows/ci.yml` runs on every push and PR: `go test ./...` (with `-race` on linux), `golangci-lint v2` against the project config, and `govulncheck v1` against the source.
-- [ ] **CICD-02**: CI runs the test suite on linux, macOS, and Windows runners (matrix), so platform-specific code paths (credential stores, path handling) are covered.
+- [x] **CICD-02**: CI runs the test suite on linux, macOS, and Windows runners (matrix), so platform-specific code paths (credential stores, path handling) are covered.
 - [ ] **CICD-03**: A `.github/workflows/release.yml` triggers on `v*` tag push and runs goreleaser end-to-end with `permissions: id-token: write` for cosign keyless signing.
 - [ ] **CICD-04**: Failing CI blocks merge to `main` (branch protection rule documented in CONTRIBUTING.md, configured on the repo).
 
@@ -166,7 +166,7 @@ Populated by the roadmapper (2026-05-03).
 | HYG-05 | Phase 5 | Complete |
 | HYG-06 | Phase 5 | Complete |
 | CICD-01 | Phase 5 | Complete |
-| CICD-02 | Phase 5 | Pending |
+| CICD-02 | Phase 5 | Complete |
 | CICD-03 | Phase 5 | Pending |
 | CICD-04 | Phase 5 | Pending |
 | TEST-01 | Phase 1 | Complete |

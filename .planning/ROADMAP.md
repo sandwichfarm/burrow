@@ -178,7 +178,7 @@ the license is decided.
 - [x] 05-04-PLAN.md — Wave 0: README.md Install section update (HYG-01 surface)
 - [x] 05-05-PLAN.md — Wave 1: .golangci.yml v2 with 7 linters (CICD-01)
 - [x] 05-06-PLAN.md — Wave 1: tools.go (//go:build tools) + mango build-time dep (REL-07)
-- [ ] 05-07-PLAN.md — Wave 2: .github/workflows/ci.yml matrix test+lint+vuln (CICD-01, CICD-02)
+- [x] 05-07-PLAN.md — Wave 2: .github/workflows/ci.yml matrix test+lint+vuln (CICD-01, CICD-02)
 - [ ] 05-08-PLAN.md — Wave 2: cmd/burrow-manpages + Makefile manpages target (REL-07)
 - [ ] 05-09-PLAN.md — Wave 3: .goreleaser.yaml (build+archive+checksum+sign+sbom+brews+aurs+scoops) (REL-01..07)
 - [ ] 05-10-PLAN.md — Wave 4: .github/workflows/release.yml + TEST-10 version-drift assertion (REL-08, CICD-03, TEST-10)
