@@ -55,7 +55,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 
 ### OSS Hygiene — License, Contribution, Security
 
-- [ ] **HYG-01**: Repository root contains a `LICENSE` file with a chosen permissive license (decision: MIT vs Apache-2.0 — finalized before Phase 5 begins).
+- [x] **HYG-01**: Repository root contains a `LICENSE` file with a chosen permissive license (decision: MIT vs Apache-2.0 — finalized before Phase 5 begins).
 - [ ] **HYG-02**: `CONTRIBUTING.md` documents the local dev loop, how to run tests, the commit/PR conventions, and where to file bugs.
 - [ ] **HYG-03**: `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) is present.
 - [ ] **HYG-04**: `SECURITY.md` documents private vulnerability disclosure (GitHub's private security advisories enabled on the repo).
@@ -159,7 +159,7 @@ Populated by the roadmapper (2026-05-03).
 | REL-06 | Phase 5 | Pending |
 | REL-07 | Phase 5 | Pending |
 | REL-08 | Phase 5 | Pending |
-| HYG-01 | Phase 5 | Pending |
+| HYG-01 | Phase 5 | Complete |
 | HYG-02 | Phase 5 | Pending |
 | HYG-03 | Phase 5 | Pending |
 | HYG-04 | Phase 5 | Pending |

@@ -171,7 +171,7 @@ the license is decided.
   5. The repository root contains `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, and GitHub issue/PR templates — a new contributor can open a PR without asking where anything is.
 
 **Plans**: 11 plans (5 waves)
-- [ ] 05-00-PLAN.md — Wave 0: LICENSE (MIT) at repo root (HYG-01)
+- [x] 05-00-PLAN.md — Wave 0: LICENSE (MIT) at repo root (HYG-01)
 - [ ] 05-01-PLAN.md — Wave 0: CONTRIBUTING.md + CODE_OF_CONDUCT.md + SECURITY.md (HYG-02..04, CICD-04 doc half)
 - [ ] 05-02-PLAN.md — Wave 0: GitHub issue forms + PR template (HYG-05)
 - [ ] 05-03-PLAN.md — Wave 0: CHANGELOG.md with hand-written [1.0.0] (HYG-06)

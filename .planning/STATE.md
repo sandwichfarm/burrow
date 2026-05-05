@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
-status: verifying
-stopped_at: "Completed 04-02-PLAN.md (Wave 3: Linux-only unshare -rn offline-isolation test; both invocations PASS in <200ms; goreleaser smoke-test documented for Phase 5)"
-last_updated: "2026-05-04T22:19:40.745Z"
-last_activity: 2026-05-04
+status: executing
+stopped_at: "Completed 05-00-PLAN.md (LICENSE: MIT at repo root, HYG-01 gate closed)"
+last_updated: "2026-05-05T09:42:49.174Z"
+last_activity: 2026-05-05
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 28
-  completed_plans: 28
-  percent: 100
+  total_plans: 39
+  completed_plans: 29
+  percent: 74
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-03)
 
 **Core value:** A trustworthy, scriptable Bunny.net CLI that anyone can install in one command and use safely in CI.
-**Current focus:** Phase 04 — Shell Completions
+**Current focus:** Phase 05 — oss-hygiene-release-cicd
 
 ## Current Position
 
-Phase: 5
-Plan: Not started
-Status: Phase complete — ready for verification
-Last activity: 2026-05-04
+Phase: 05 (oss-hygiene-release-cicd) — EXECUTING
+Plan: 2 of 11
+Status: Ready to execute
+Last activity: 2026-05-05
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -80,6 +80,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 04-shell-completions P00 | 2min | 2 tasks | 2 files |
 | Phase 04-shell-completions P01 | 4min | 3 tasks | 10 files |
 | Phase 04-shell-completions P02 | 1min | 2 tasks | 1 files |
+| Phase 05-oss-hygiene-release-cicd P00 | <1 min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -158,6 +159,7 @@ Recent decisions affecting current work:
 - [Phase 04-shell-completions]: Plan 04-02: Probe-then-skip protocol with 2s unshare -rn true probe → t.Skip with verbose underlying-error message; robust against hardened kernels (kernel.unprivileged_userns_clone=0), Docker without --cap-add, and sandboxed CI
 - [Phase 04-shell-completions]: Plan 04-02: 200ms latency budget assertion wraps only cmd.Run() — not the go build into t.TempDir(); build cost excluded so the assertion measures production behavior, not toolchain state
 - [Phase 04-shell-completions]: Plan 04-02: COMP-03 satisfied by belt-and-suspenders pair — 04-01 panicTransport unit test (in-process, every CI run) + 04-02 //go:build linux unshare -rn process test (kernel-level, defense-in-depth) — together blocking accidental network sneak-ins from merging unnoticed
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-00: Used SPDX-canonical MIT text (USE OR OTHER DEALINGS), not the plan-body paraphrase, so goreleaser/Homebrew/AUR/Scoop license parsers read MIT cleanly per HYG-01 must-haves.
 
 ### Pending Todos
 
@@ -172,6 +174,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-04T22:14:42.093Z
-Stopped at: Completed 04-02-PLAN.md (Wave 3: Linux-only unshare -rn offline-isolation test; both invocations PASS in <200ms; goreleaser smoke-test documented for Phase 5)
+Last session: 2026-05-05T09:42:49.170Z
+Stopped at: Completed 05-00-PLAN.md (LICENSE: MIT at repo root, HYG-01 gate closed)
 Resume file: None
