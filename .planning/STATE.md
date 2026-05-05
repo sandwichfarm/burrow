@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-07-PLAN.md (CICD-01 + CICD-02 closed via .github/workflows/ci.yml — full matrix + lint + vuln)
-last_updated: "2026-05-05T10:08:28.185Z"
+stopped_at: Completed 05-08-PLAN.md (REL-07 closed via cmd/burrow-manpages + make manpages)
+last_updated: "2026-05-05T10:15:17.350Z"
 last_activity: 2026-05-05
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 39
-  completed_plans: 36
-  percent: 92
+  completed_plans: 37
+  percent: 95
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 05 (oss-hygiene-release-cicd) — EXECUTING
-Plan: 8 of 11
+Plan: 9 of 11
 Status: Ready to execute
 Last activity: 2026-05-05
 
@@ -87,6 +87,7 @@ Progress: [█████████░] 90%
 | Phase 05-oss-hygiene-release-cicd P05 | 34s | 1 tasks | 1 files |
 | Phase 05-oss-hygiene-release-cicd P06 | 4 min | 1 tasks | 3 files |
 | Phase 05-oss-hygiene-release-cicd P07 | <1 min | 1 tasks | 1 files |
+| Phase 05-oss-hygiene-release-cicd P08 | 3 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -178,6 +179,10 @@ Recent decisions affecting current work:
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-06: //go:build tools constraint verified to keep mango ecosystem out of cmd/burrow runtime closure — go list -deps ./cmd/burrow | grep muesli returns 0; v1 binary remains stdlib + golang.org/x/net only.
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-07: ci.yml replaces 3-cell placeholder (Go 1.21.x only) with full 6-cell matrix (Go 1.21+1.22 × ubuntu/macos/windows) + lint + vuln jobs in single overwrite — placeholder lacked Go 1.22, lint job, vuln job, concurrency, and permissions scoping
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-07: golangci-lint-action@v6 + version pin v2.0 (matches .golangci.yml schema from Plan 05-05); govulncheck@latest acceptable for vuln scanner (DB updates daily); race detector Linux-only per CONTEXT lock; CI triggers narrowed to push.branches=[main] + pull_request.branches=[main] for clean merge-gate semantics
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-08: Used mango.NewManPage + mango.NewCommand + custom fixedTimeBuilder wrapper (intercepts Heading() to substitute pinned timestamp) instead of hand-rolling roff. mango handles synopsis/options/commands section ordering for free; wrapper makes output byte-deterministic.
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-08: Added (*App).Commands() public accessor and refactored Run() command-tree construction into (*App).buildCommands(deps) — generator reads static metadata via zero appDeps{} because Run/Flags closures don't deref deps until invoked. Keeps the manpage in sync with the actual CLI without duplicating the command list.
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-08: Pinned fixedDate=2026-05-05 / fixedVersion=1.0.0 as compile-time constants (manpage timestamp is the manpage author date, not the build date — pinning beats reading $(shell date) which would re-break idempotency). Stale dates harmless.
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-08: Gitignored /man/ rather than committing burrow.1 — generated artifact regenerated on every `make manpages` invocation and bundled into release archives by goreleaser (Plan 09); committing creates dirty diffs whenever a maintainer regenerates locally.
 
 ### Pending Todos
 
@@ -192,6 +197,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-05T10:08:23.108Z
-Stopped at: Completed 05-07-PLAN.md (CICD-01 + CICD-02 closed via .github/workflows/ci.yml — full matrix + lint + vuln)
+Last session: 2026-05-05T10:15:03.881Z
+Stopped at: Completed 05-08-PLAN.md (REL-07 closed via cmd/burrow-manpages + make manpages)
 Resume file: None
