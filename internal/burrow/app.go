@@ -117,18 +117,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		Version: a.Build.Version,
 	}
 
-	r.Commands = []*cli.Command{
-		authCommand(a, deps),
-		configCommand(a, deps),
-		doctorCommand(a, deps),
-		apiCommand(a, deps),
-		contractsCommand(a, deps),
-		endpointsCommand(a, deps),
-		scrapeCommand(a, deps),
-		versionCommand(a),
-		completionCommand(a),
-		internalCompleteCommand(a, deps),
-	}
+	r.Commands = a.buildCommands(deps)
 
 	r.ExtraHelp = func(w io.Writer) {
 		fmt.Fprintf(w, "Build: %s (%s, %s)\n", a.Build.Version, a.Build.Commit, a.Build.Date)
@@ -169,6 +158,36 @@ func extractGlobalFlags(args []string) (filtered []string, debug bool, noColor b
 		}
 	}
 	return filtered, debug, noColor
+}
+
+// buildCommands constructs the burrow CLI command tree. The deps argument
+// is captured by the closures stored on cli.Command.Run/Flags fields; for
+// callers that only need to read static metadata (Name, Summary, Usage,
+// Examples, Subcommands) — e.g., the manpage generator at
+// cmd/burrow-manpages — passing a zero appDeps{} is safe because the
+// closures never fire.
+func (a *App) buildCommands(deps appDeps) []*cli.Command {
+	return []*cli.Command{
+		authCommand(a, deps),
+		configCommand(a, deps),
+		doctorCommand(a, deps),
+		apiCommand(a, deps),
+		contractsCommand(a, deps),
+		endpointsCommand(a, deps),
+		scrapeCommand(a, deps),
+		versionCommand(a),
+		completionCommand(a),
+		internalCompleteCommand(a, deps),
+	}
+}
+
+// Commands returns the burrow CLI command tree for static introspection
+// (e.g., manpage generation). Run-time dependencies are zero-valued; the
+// returned commands are safe to read for Name/Summary/Usage/Examples but
+// MUST NOT have their Run/Flags closures invoked — those will dereference
+// uninitialized fields and panic.
+func (a *App) Commands() []*cli.Command {
+	return a.buildCommands(appDeps{})
 }
 
 type appDeps struct {
