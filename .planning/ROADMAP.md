@@ -172,7 +172,7 @@ the license is decided.
 
 **Plans**: 11 plans (5 waves)
 - [x] 05-00-PLAN.md — Wave 0: LICENSE (MIT) at repo root (HYG-01)
-- [ ] 05-01-PLAN.md — Wave 0: CONTRIBUTING.md + CODE_OF_CONDUCT.md + SECURITY.md (HYG-02..04, CICD-04 doc half)
+- [x] 05-01-PLAN.md — Wave 0: CONTRIBUTING.md + CODE_OF_CONDUCT.md + SECURITY.md (HYG-02..04, CICD-04 doc half)
 - [ ] 05-02-PLAN.md — Wave 0: GitHub issue forms + PR template (HYG-05)
 - [ ] 05-03-PLAN.md — Wave 0: CHANGELOG.md with hand-written [1.0.0] (HYG-06)
 - [ ] 05-04-PLAN.md — Wave 0: README.md Install section update (HYG-01 surface)
