@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 05-04-PLAN.md (HYG-01 install discoverability closed: README ## Install lists 4 channels with cosign verify-blob recipe)"
-last_updated: "2026-05-05T09:57:28.146Z"
+stopped_at: "Completed 05-05-PLAN.md (CICD-01 lint config half closed: .golangci.yml v2 with 7 linters at repo root)"
+last_updated: "2026-05-05T09:59:54.078Z"
 last_activity: 2026-05-05
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 39
-  completed_plans: 33
-  percent: 85
+  completed_plans: 34
+  percent: 87
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 05 (oss-hygiene-release-cicd) — EXECUTING
-Plan: 5 of 11
+Plan: 6 of 11
 Status: Ready to execute
 Last activity: 2026-05-05
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█████████░] 87%
 
 ## Performance Metrics
 
@@ -84,6 +84,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 05-oss-hygiene-release-cicd P02 | 1m13s | 2 tasks | 4 files |
 | Phase 05-oss-hygiene-release-cicd P03 | 1m22s | 1 tasks | 1 files |
 | Phase 05-oss-hygiene-release-cicd P04 | 54s | 1 tasks | 1 files |
+| Phase 05-oss-hygiene-release-cicd P05 | 34s | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -169,6 +170,8 @@ Recent decisions affecting current work:
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-03: Reproduced CONTEXT.md 'specifics' Phase 1-5 highlights verbatim into [1.0.0] entry — pinning bullet wording 1:1 keeps SUMMARY traceability tight
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-03: YYYY-MM-DD placeholder retained on [1.0.0] heading (maintainer fills at tag time); footer compare/release link refs included pre-tag — they're inert today and resolve once v1.0.0 is tagged
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-04: README install pattern: H2 Install -> per-channel H3 (Homebrew, AUR, Scoop, Pre-built binary, From source); source-build path demoted to last H3 with H4 sub-sections; cosign verify-blob recipe uses --certificate-identity-regexp (regexp, not exact) so verify recipe stays valid across release tags
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-05: golangci-lint v2 schema chosen — formatters block (gofmt, goimports) split from linters block per v2 spec; default: none + explicit enable list ensures only the 7 CONTEXT.md-locked linters run
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-05: max-issues-per-linter: 0 and max-same-issues: 0 set explicitly to override golangci-lint default 3-same-issue cap — CI surfaces every violation
 
 ### Pending Todos
 
@@ -183,6 +186,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-05T09:57:28.143Z
-Stopped at: Completed 05-04-PLAN.md (HYG-01 install discoverability closed: README ## Install lists 4 channels with cosign verify-blob recipe)
+Last session: 2026-05-05T09:59:54.071Z
+Stopped at: Completed 05-05-PLAN.md (CICD-01 lint config half closed: .golangci.yml v2 with 7 linters at repo root)
 Resume file: None
