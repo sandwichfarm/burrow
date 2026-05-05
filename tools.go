@@ -14,21 +14,12 @@
 package tools
 
 import (
-	// Manpage generation. Invoked via `go run github.com/muesli/mango/...`
-	// from `make manpages` (see Makefile target wired in 05-08-PLAN.md).
+	// Manpage generation. Imported by cmd/burrow-manpages/main.go and
+	// invoked via `make manpages`.
 	//
-	// Import paths reflect upstream module layout (verified via
-	// proxy.golang.org Q2-2026):
-	//   - github.com/muesli/mango v0.2.0     — root + mflag subpackage
-	//   - github.com/muesli/mango-cobra      — cobra adapter (separate module)
-	//   - github.com/muesli/roff             — low-level roff/man writer
-	//
-	// burrow uses the stdlib `flag` package (not cobra) so `mflag` is the
-	// active call site for `make manpages`. `mango-cobra` is included for
-	// forward-compat if the CLI ever migrates to cobra; with the tools
-	// build tag set, unused imports stay benign (excluded from runtime).
+	// burrow uses the stdlib `flag` package (not cobra) and walks its own
+	// cli.Command tree directly to construct mango.Commands — neither
+	// mango-cobra nor mango/mflag are referenced in the call site.
 	_ "github.com/muesli/mango"
-	_ "github.com/muesli/mango-cobra"
-	_ "github.com/muesli/mango/mflag"
 	_ "github.com/muesli/roff"
 )

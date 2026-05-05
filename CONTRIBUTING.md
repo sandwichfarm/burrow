@@ -68,10 +68,10 @@ The `main` branch has branch protection enabled (configured by the maintainer vi
 
 - Require pull request review before merge to `main` (no direct pushes).
 - Require all CI status checks to pass before merge (test + lint + vuln across 6 matrix cells: ubuntu/macos/windows × Go 1.21/1.22):
-  - `test (ubuntu-latest, 1.21)`, `test (ubuntu-latest, 1.22)`
-  - `test (macos-latest, 1.21)`, `test (macos-latest, 1.22)`
-  - `test (windows-latest, 1.21)`, `test (windows-latest, 1.22)`
-  - `lint`, `vuln`
+  - `test (Go 1.21 on ubuntu-latest)`, `test (Go 1.22 on ubuntu-latest)`
+  - `test (Go 1.21 on macos-latest)`, `test (Go 1.22 on macos-latest)`
+  - `test (Go 1.21 on windows-latest)`, `test (Go 1.22 on windows-latest)`
+  - `lint (golangci-lint)`, `vuln (govulncheck)`
 - Require linear history (no merge commits — use squash or rebase).
 - Disallow force pushes to `main`.
 

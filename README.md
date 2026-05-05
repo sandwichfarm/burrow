@@ -4,7 +4,7 @@
 
 ## Install
 
-### macOS / Linux (Homebrew)
+### macOS (Homebrew)
 
 ```sh
 brew install sandwich/tap/burrow
@@ -13,9 +13,9 @@ brew install sandwich/tap/burrow
 ### Arch Linux (AUR)
 
 ```sh
-yay -S burrow
+yay -S burrow-bin
 # or with paru:
-paru -S burrow
+paru -S burrow-bin
 ```
 
 ### Windows (Scoop)

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the suggestion. Please check `CHANGELOG.md` and the [PROJECT.md Out of Scope](../.planning/PROJECT.md) section before filing — some features are intentionally deferred to v2 (multi-credential storage, resource-aware subcommands, hosted docs) or excluded entirely (telemetry).
+        Thanks for the suggestion. Please check `CHANGELOG.md` and the [PROJECT.md Out of Scope](../../.planning/PROJECT.md) section before filing — some features are intentionally deferred to v2 (multi-credential storage, resource-aware subcommands, hosted docs) or excluded entirely (telemetry).
   - type: textarea
     id: use-case
     attributes:
