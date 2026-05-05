@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-08-PLAN.md (REL-07 closed via cmd/burrow-manpages + make manpages)
-last_updated: "2026-05-05T10:15:17.350Z"
+stopped_at: Completed 05-09-PLAN.md (REL-01..07 closed at config level via .goreleaser.yaml)
+last_updated: "2026-05-05T10:19:50.143Z"
 last_activity: 2026-05-05
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 39
-  completed_plans: 37
-  percent: 95
+  completed_plans: 38
+  percent: 97
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 05 (oss-hygiene-release-cicd) — EXECUTING
-Plan: 9 of 11
+Plan: 10 of 11
 Status: Ready to execute
 Last activity: 2026-05-05
 
@@ -88,6 +88,7 @@ Progress: [█████████░] 90%
 | Phase 05-oss-hygiene-release-cicd P06 | 4 min | 1 tasks | 3 files |
 | Phase 05-oss-hygiene-release-cicd P07 | <1 min | 1 tasks | 1 files |
 | Phase 05-oss-hygiene-release-cicd P08 | 3 min | 2 tasks | 4 files |
+| Phase 05-oss-hygiene-release-cicd P09 | 1 min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -183,6 +184,11 @@ Recent decisions affecting current work:
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-08: Added (*App).Commands() public accessor and refactored Run() command-tree construction into (*App).buildCommands(deps) — generator reads static metadata via zero appDeps{} because Run/Flags closures don't deref deps until invoked. Keeps the manpage in sync with the actual CLI without duplicating the command list.
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-08: Pinned fixedDate=2026-05-05 / fixedVersion=1.0.0 as compile-time constants (manpage timestamp is the manpage author date, not the build date — pinning beats reading $(shell date) which would re-break idempotency). Stale dates harmless.
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-08: Gitignored /man/ rather than committing burrow.1 — generated artifact regenerated on every `make manpages` invocation and bundled into release archives by goreleaser (Plan 09); committing creates dirty diffs whenever a maintainer regenerates locally.
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-09: homebrew_casks (not formulas) chosen — Casks supports manpages: + completions: blocks natively and matches the existing sandwich/homebrew-tap repo per CONTEXT.md
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-09: skip_upload: auto on every distribution channel (homebrew/aurs/scoops) — snapshot/dry-run goreleaser invocations don't pollute external tap/AUR/scoop-bucket repos; only real v* tag releases publish
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-09: AUR package name burrow-bin (Arch binary-package convention for Go projects); maintainer email sandwich.farm@protonmail.com; private_key reads from {{ .Env.AUR_KEY }} so secret stays in GitHub Actions, never repo
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-09: pre-build hook runs make manpages (not direct go run ./cmd/burrow-manpages) — keeps Plan 08's Makefile as the single source of truth for the manpage generator path; no drift risk
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-09: ldflags use .Version/.ShortCommit/.CommitDate (not .Date) — .CommitDate is the deterministic commit timestamp goreleaser computes; ensures reproducible builds when paired with -trimpath + mod_timestamp
 
 ### Pending Todos
 
@@ -197,6 +203,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-05T10:15:03.881Z
-Stopped at: Completed 05-08-PLAN.md (REL-07 closed via cmd/burrow-manpages + make manpages)
+Last session: 2026-05-05T10:19:50.140Z
+Stopped at: Completed 05-09-PLAN.md (REL-01..07 closed at config level via .goreleaser.yaml)
 Resume file: None
