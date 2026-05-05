@@ -41,10 +41,10 @@
 
 **Public-OSS release surface:**
 
-- [ ] Tagged GitHub releases with prebuilt binaries for linux/macOS/windows × amd64/arm64, with checksums (and signatures if practical)
-- [ ] Distribution via at least Homebrew tap; AUR and Scoop targets identified
-- [ ] OSS hygiene: LICENSE, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, GitHub issue/PR templates, CHANGELOG (Keep a Changelog format)
-- [ ] CI/CD via GitHub Actions: test + lint + vuln scan on push, automated multi-platform release on tag (goreleaser or equivalent)
+- ✓ Tagged GitHub releases with prebuilt binaries for linux/macOS/windows × amd64/arm64, with sha256 checksums + cosign keyless signatures + syft SPDX SBOMs — Validated in Phase 5 (`.goreleaser.yaml` + `.github/workflows/release.yml`; goreleaser v2 schema; supply-chain-verifiable end to end)
+- ✓ Distribution via Homebrew tap, AUR, and Scoop bucket — Validated in Phase 5 (goreleaser `homebrew_casks` + `aurs` + `scoops` channels with completions and manpages)
+- ✓ OSS hygiene: LICENSE, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, GitHub issue/PR templates, CHANGELOG (Keep a Changelog 1.1.0) — Validated in Phase 5 (HYG-01..06 + CICD-04 documented half closed)
+- ✓ CI/CD via GitHub Actions: test + lint + vuln scan on push (matrix Go 1.21+1.22 × ubuntu/macos/windows), automated multi-platform release on `v*` tag with TEST-10 version-drift assertion — Validated in Phase 5 (`.github/workflows/ci.yml` + `release.yml`; CICD-01..03 closed; CICD-04 configuration half is maintainer admin step)
 
 **UX polish for first-class CLI feel:**
 
@@ -116,4 +116,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-04 — Phase 4 (Shell Completions) complete*
+*Last updated: 2026-05-05 — Phase 5 (OSS Hygiene + Release Infrastructure + CI/CD) complete; v1.0.0 milestone mechanically complete pending maintainer external setup (homebrew-tap / AUR / scoop-bucket repos, branch protection, v1.0.0 tag push)*
