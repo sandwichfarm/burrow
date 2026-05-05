@@ -51,7 +51,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [x] **REL-05**: An AUR `PKGBUILD` is published automatically on release via goreleaser's `aurs` block; `yay -S burrow` works on Arch.
 - [x] **REL-06**: A Scoop manifest is published automatically on release via goreleaser's `scoops` block; `scoop install burrow` works on Windows.
 - [x] **REL-07**: Manpages are generated at build time (via `muesli/mango` or equivalent) and ship in the goreleaser archives so package managers install them automatically.
-- [ ] **REL-08**: The release workflow asserts `./burrow version` (and `--version` flag if any) reports a string equal to the git tag — version drift fails the release.
+- [x] **REL-08**: The release workflow asserts `./burrow version` (and `--version` flag if any) reports a string equal to the git tag — version drift fails the release.
 
 ### OSS Hygiene — License, Contribution, Security
 
@@ -66,7 +66,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 
 - [x] **CICD-01**: A `.github/workflows/ci.yml` runs on every push and PR: `go test ./...` (with `-race` on linux), `golangci-lint v2` against the project config, and `govulncheck v1` against the source.
 - [x] **CICD-02**: CI runs the test suite on linux, macOS, and Windows runners (matrix), so platform-specific code paths (credential stores, path handling) are covered.
-- [ ] **CICD-03**: A `.github/workflows/release.yml` triggers on `v*` tag push and runs goreleaser end-to-end with `permissions: id-token: write` for cosign keyless signing.
+- [x] **CICD-03**: A `.github/workflows/release.yml` triggers on `v*` tag push and runs goreleaser end-to-end with `permissions: id-token: write` for cosign keyless signing.
 - [ ] **CICD-04**: Failing CI blocks merge to `main` (branch protection rule documented in CONTRIBUTING.md, configured on the repo).
 
 ### Test Suite — Coverage of New Surfaces and Pitfall Mitigations
@@ -80,7 +80,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [x] **TEST-07**: `internal/credentials` has tests covering each backend's failure modes (mocked via `executil`): keychain unavailable, secret-tool exit-1, pass not installed, registry write failure, file-store fallback warning emitted.
 - [x] **TEST-08**: `burrow completion`'s offline guarantee is verified by a test that runs the subcommand under blocked networking and asserts it returns successfully in <200ms.
 - [x] **TEST-09**: `contracts sync` has a test asserting that a contract entry tagged `user_defined: true` survives a sync that would otherwise rewrite it.
-- [ ] **TEST-10**: The release workflow contains a step asserting `./burrow version` matches `${{ github.ref_name }}`.
+- [x] **TEST-10**: The release workflow contains a step asserting `./burrow version` matches `${{ github.ref_name }}`.
 
 ## v2 Requirements
 
@@ -158,7 +158,7 @@ Populated by the roadmapper (2026-05-03).
 | REL-05 | Phase 5 | Complete |
 | REL-06 | Phase 5 | Complete |
 | REL-07 | Phase 5 | Complete |
-| REL-08 | Phase 5 | Pending |
+| REL-08 | Phase 5 | Complete |
 | HYG-01 | Phase 5 | Complete |
 | HYG-02 | Phase 5 | Pending |
 | HYG-03 | Phase 5 | Pending |
@@ -167,7 +167,7 @@ Populated by the roadmapper (2026-05-03).
 | HYG-06 | Phase 5 | Complete |
 | CICD-01 | Phase 5 | Complete |
 | CICD-02 | Phase 5 | Complete |
-| CICD-03 | Phase 5 | Pending |
+| CICD-03 | Phase 5 | Complete |
 | CICD-04 | Phase 5 | Pending |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 1 | Complete |
@@ -178,7 +178,7 @@ Populated by the roadmapper (2026-05-03).
 | TEST-07 | Phase 1 | Complete |
 | TEST-08 | Phase 4 | Complete |
 | TEST-09 | Phase 2 | Complete |
-| TEST-10 | Phase 5 | Pending |
+| TEST-10 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 51 total

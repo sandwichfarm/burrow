@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-09-PLAN.md (REL-01..07 closed at config level via .goreleaser.yaml)
-last_updated: "2026-05-05T10:19:50.143Z"
+stopped_at: Completed 05-10-PLAN.md (REL-08, CICD-03, TEST-10 closed — Phase 5 mechanically complete)
+last_updated: "2026-05-05T10:23:32.196Z"
 last_activity: 2026-05-05
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 39
-  completed_plans: 38
-  percent: 97
+  completed_plans: 39
+  percent: 100
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 05 (oss-hygiene-release-cicd) — EXECUTING
-Plan: 10 of 11
+Plan: 11 of 11
 Status: Ready to execute
 Last activity: 2026-05-05
 
-Progress: [█████████░] 90%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -89,6 +89,7 @@ Progress: [█████████░] 90%
 | Phase 05-oss-hygiene-release-cicd P07 | <1 min | 1 tasks | 1 files |
 | Phase 05-oss-hygiene-release-cicd P08 | 3 min | 2 tasks | 4 files |
 | Phase 05-oss-hygiene-release-cicd P09 | 1 min | 1 tasks | 1 files |
+| Phase 05-oss-hygiene-release-cicd P10 | 55s | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -189,6 +190,11 @@ Recent decisions affecting current work:
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-09: AUR package name burrow-bin (Arch binary-package convention for Go projects); maintainer email sandwich.farm@protonmail.com; private_key reads from {{ .Env.AUR_KEY }} so secret stays in GitHub Actions, never repo
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-09: pre-build hook runs make manpages (not direct go run ./cmd/burrow-manpages) — keeps Plan 08's Makefile as the single source of truth for the manpage generator path; no drift risk
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-09: ldflags use .Version/.ShortCommit/.CommitDate (not .Date) — .CommitDate is the deterministic commit timestamp goreleaser computes; ensures reproducible builds when paired with -trimpath + mod_timestamp
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-10: Workflow-level permissions block (id-token: write + contents: write) — declarative top-of-file scoping for OIDC + GitHub release publishing per CONTEXT.md lock
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-10: TEST-10 version-drift assertion implemented as dedicated workflow step BEFORE goreleaser — failing exits with ::error:: annotation so no archives upload and no Homebrew/AUR/Scoop pushes happen on a drifted tag
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-10: cosign v2.4.1 + syft v1.18.1 explicitly pinned (not @latest) for reproducibility; future bumps are deliberate diff-able events
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-10: Pre-flight make manpages step kept BEFORE goreleaser despite goreleaser before-hook redundancy — surfaces manpage-generator failures as their own step in the run UI rather than buried in goreleaser stdout
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-10: No matrix in release job — cross-compilation happens INSIDE goreleaser via Go native cross-compile on single ubuntu runner; matrix would multiply runner time without value
 
 ### Pending Todos
 
@@ -203,6 +209,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-05T10:19:50.140Z
-Stopped at: Completed 05-09-PLAN.md (REL-01..07 closed at config level via .goreleaser.yaml)
+Last session: 2026-05-05T10:23:15.861Z
+Stopped at: Completed 05-10-PLAN.md (REL-08, CICD-03, TEST-10 closed — Phase 5 mechanically complete)
 Resume file: None
