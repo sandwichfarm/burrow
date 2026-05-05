@@ -59,7 +59,7 @@ Requirements for the first public OSS release (v1.0.0). Each maps to exactly one
 - [ ] **HYG-02**: `CONTRIBUTING.md` documents the local dev loop, how to run tests, the commit/PR conventions, and where to file bugs.
 - [ ] **HYG-03**: `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) is present.
 - [ ] **HYG-04**: `SECURITY.md` documents private vulnerability disclosure (GitHub's private security advisories enabled on the repo).
-- [ ] **HYG-05**: `.github/ISSUE_TEMPLATE/` contains bug-report and feature-request templates; `.github/PULL_REQUEST_TEMPLATE.md` exists.
+- [x] **HYG-05**: `.github/ISSUE_TEMPLATE/` contains bug-report and feature-request templates; `.github/PULL_REQUEST_TEMPLATE.md` exists.
 - [ ] **HYG-06**: `CHANGELOG.md` follows the Keep a Changelog format and is updated as part of every PR that changes user-visible behavior. The first entry is `[1.0.0]` on the v1 release date.
 
 ### CI / CD — Quality Gates and Release Automation
@@ -163,7 +163,7 @@ Populated by the roadmapper (2026-05-03).
 | HYG-02 | Phase 5 | Pending |
 | HYG-03 | Phase 5 | Pending |
 | HYG-04 | Phase 5 | Pending |
-| HYG-05 | Phase 5 | Pending |
+| HYG-05 | Phase 5 | Complete |
 | HYG-06 | Phase 5 | Pending |
 | CICD-01 | Phase 5 | Pending |
 | CICD-02 | Phase 5 | Pending |

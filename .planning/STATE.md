@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 05-00-PLAN.md (LICENSE: MIT at repo root, HYG-01 gate closed)"
-last_updated: "2026-05-05T09:42:49.174Z"
+stopped_at: "Completed 05-02-PLAN.md (HYG-05 closed: GitHub issue forms + PR template under .github/)"
+last_updated: "2026-05-05T09:51:01.661Z"
 last_activity: 2026-05-05
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 39
-  completed_plans: 29
-  percent: 74
+  completed_plans: 31
+  percent: 79
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-05-03)
 ## Current Position
 
 Phase: 05 (oss-hygiene-release-cicd) — EXECUTING
-Plan: 2 of 11
+Plan: 3 of 11
 Status: Ready to execute
 Last activity: 2026-05-05
 
@@ -81,6 +81,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 04-shell-completions P01 | 4min | 3 tasks | 10 files |
 | Phase 04-shell-completions P02 | 1min | 2 tasks | 1 files |
 | Phase 05-oss-hygiene-release-cicd P00 | <1 min | 1 tasks | 1 files |
+| Phase 05-oss-hygiene-release-cicd P02 | 1m13s | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -160,6 +161,9 @@ Recent decisions affecting current work:
 - [Phase 04-shell-completions]: Plan 04-02: 200ms latency budget assertion wraps only cmd.Run() — not the go build into t.TempDir(); build cost excluded so the assertion measures production behavior, not toolchain state
 - [Phase 04-shell-completions]: Plan 04-02: COMP-03 satisfied by belt-and-suspenders pair — 04-01 panicTransport unit test (in-process, every CI run) + 04-02 //go:build linux unshare -rn process test (kernel-level, defense-in-depth) — together blocking accidental network sneak-ins from merging unnoticed
 - [Phase 05-oss-hygiene-release-cicd]: Plan 05-00: Used SPDX-canonical MIT text (USE OR OTHER DEALINGS), not the plan-body paraphrase, so goreleaser/Homebrew/AUR/Scoop license parsers read MIT cleanly per HYG-01 must-haves.
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-02: GitHub Issue Forms (YAML) chosen over legacy markdown — required-field gates and OS dropdown unavailable in markdown variant
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-02: contact_links route security disclosures to /security/advisories/new and questions to /discussions — keeps Issues focused on bugs/features only; blank_issues_enabled=false enforces form usage
+- [Phase 05-oss-hygiene-release-cicd]: Plan 05-02: PR template checklist gates make test / gofmt / go vet / CHANGELOG / Conventional Commits / no-new-runtime-deps — single source of truth for review criteria; links to CONTRIBUTING.md from plan 05-01
 
 ### Pending Todos
 
@@ -174,6 +178,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-05T09:42:49.170Z
-Stopped at: Completed 05-00-PLAN.md (LICENSE: MIT at repo root, HYG-01 gate closed)
+Last session: 2026-05-05T09:50:53.782Z
+Stopped at: Completed 05-02-PLAN.md (HYG-05 closed: GitHub issue forms + PR template under .github/)
 Resume file: None
