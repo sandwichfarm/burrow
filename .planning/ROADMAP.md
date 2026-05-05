@@ -170,7 +170,18 @@ the license is decided.
   4. Pushing a `v*` tag triggers the goreleaser release workflow and the resulting binary reports a version string equal to the tag.
   5. The repository root contains `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, and GitHub issue/PR templates — a new contributor can open a PR without asking where anything is.
 
-**Plans**: TBD
+**Plans**: 11 plans (5 waves)
+- [ ] 05-00-PLAN.md — Wave 0: LICENSE (MIT) at repo root (HYG-01)
+- [ ] 05-01-PLAN.md — Wave 0: CONTRIBUTING.md + CODE_OF_CONDUCT.md + SECURITY.md (HYG-02..04, CICD-04 doc half)
+- [ ] 05-02-PLAN.md — Wave 0: GitHub issue forms + PR template (HYG-05)
+- [ ] 05-03-PLAN.md — Wave 0: CHANGELOG.md with hand-written [1.0.0] (HYG-06)
+- [ ] 05-04-PLAN.md — Wave 0: README.md Install section update (HYG-01 surface)
+- [ ] 05-05-PLAN.md — Wave 1: .golangci.yml v2 with 7 linters (CICD-01)
+- [ ] 05-06-PLAN.md — Wave 1: tools.go (//go:build tools) + mango build-time dep (REL-07)
+- [ ] 05-07-PLAN.md — Wave 2: .github/workflows/ci.yml matrix test+lint+vuln (CICD-01, CICD-02)
+- [ ] 05-08-PLAN.md — Wave 2: cmd/burrow-manpages + Makefile manpages target (REL-07)
+- [ ] 05-09-PLAN.md — Wave 3: .goreleaser.yaml (build+archive+checksum+sign+sbom+brews+aurs+scoops) (REL-01..07)
+- [ ] 05-10-PLAN.md — Wave 4: .github/workflows/release.yml + TEST-10 version-drift assertion (REL-08, CICD-03, TEST-10)
 
 **Requirements gate**: HYG-01 (LICENSE decision: MIT vs Apache-2.0) must be resolved before this phase begins. The Homebrew Casks `license:` field and goreleaser AUR/Scoop configs both require a committed LICENSE file.
 
