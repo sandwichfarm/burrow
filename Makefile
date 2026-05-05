@@ -7,7 +7,10 @@ DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 LDFLAGS = -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 
-.PHONY: build test coverage install
+MAN_DIR ?= man/man1
+MAN_FILE = $(MAN_DIR)/burrow.1
+
+.PHONY: build test coverage install manpages clean-manpages
 
 build:
 	mkdir -p bin
@@ -23,3 +26,11 @@ coverage:
 install:
 	go install -ldflags '$(LDFLAGS)' $(PKG)
 
+manpages: $(MAN_FILE)
+
+$(MAN_FILE): cmd/burrow-manpages/main.go
+	mkdir -p $(MAN_DIR)
+	go run ./cmd/burrow-manpages > $@
+
+clean-manpages:
+	rm -rf $(MAN_DIR)
