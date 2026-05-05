@@ -1,0 +1,69 @@
+name: Bug report
+description: Report a problem with burrow
+title: "[bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug report. Please fill in the details below so we can reproduce and fix it.
+        For security-sensitive issues, please use private reporting instead — see [SECURITY.md](../SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: burrow version
+      description: "Output of `burrow version` (or `burrow version --json`)"
+      placeholder: "e.g. burrow v1.0.0 (commit abc1234, built 2026-05-04T12:34:56Z)"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: arch
+    attributes:
+      label: Architecture
+      placeholder: "amd64 | arm64"
+    validations:
+      required: true
+  - type: input
+    id: install-method
+    attributes:
+      label: How was burrow installed?
+      placeholder: "Homebrew | AUR | Scoop | go install | go build from source | GitHub Releases binary"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands. Redact any API keys.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include any error output. Run with `--debug` if relevant (it redacts AccessKey).
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Logs, screenshots, related issues, anything else.

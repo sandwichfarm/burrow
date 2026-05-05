@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest a new feature or enhancement for burrow
+title: "[feature] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Please check `CHANGELOG.md` and the [PROJECT.md Out of Scope](../.planning/PROJECT.md) section before filing — some features are intentionally deferred to v2 (multi-credential storage, resource-aware subcommands, hosted docs) or excluded entirely (telemetry).
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What problem are you solving? Who benefits?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should burrow do? CLI surface, output shape, flags, etc.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other approaches did you think about? Why is this one better?
+  - type: textarea
+    id: scope-check
+    attributes:
+      label: Scope check
+      description: Is this in `PROJECT.md` Out of Scope or v2 Requirements? If yes, why should it be reconsidered?
